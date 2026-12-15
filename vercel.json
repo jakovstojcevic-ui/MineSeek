@@ -1,0 +1,5 @@
+{
+  "buildCommand": "pnpm build",
+  "outputDirectory": "artifacts/minecraft-server-discovery/dist/public",
+  "framework": "vite"
+}
