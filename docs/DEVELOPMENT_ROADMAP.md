@@ -26,6 +26,7 @@ Last reviewed: 2026-12-15
 ### Phase 0 — Local development readiness
 - [ ] Clone the repository on the development laptop.
 - [ ] Install/use Node.js 22+ and pnpm 10.26.1 via Corepack.
+- [ ] Refresh `pnpm-lock.yaml` so it matches the package manifests, then switch CI/Vercel/local installs to `--frozen-lockfile`.
 - [ ] Install dependencies and run `pnpm typecheck` and `pnpm build`.
 - [ ] Start `pnpm dev` and verify the homepage, `/servers`, `/submit`, and a server detail route.
 - [ ] Create a feature branch before coding.
