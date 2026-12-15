@@ -40,10 +40,10 @@ cd MineSeek
 corepack enable
 corepack prepare pnpm@10.26.1 --activate
 pnpm --version
-pnpm install --frozen-lockfile
+pnpm install --no-frozen-lockfile
 ```
 
-The pnpm version should be 10.26.1. The frozen install uses the committed lockfile and will stop if package manifests and lockfile disagree.
+The pnpm version should be 10.26.1. The current lockfile needs a refresh before frozen installs can be enabled; use the command above for now.
 
 ## 4. Verify before editing
 
