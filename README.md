@@ -17,7 +17,7 @@ A community-minded Minecraft server discovery atlas. Find a server that fits you
 - GitHub Actions workflow for TypeScript checks and production build
 - Scheduled CodeQL static security analysis for JavaScript/TypeScript
 - Dependabot weekly updates for npm/pnpm dependencies and GitHub Actions
-- Supabase schema deployed with RLS enabled on all four public tables; security advisor currently reports no findings
+- Supabase schema deployed with RLS enabled on all four public tables; Supabase security advisor reports no security findings; RLS policies and status guard received a performance/security hardening migration
 
 ## Important demo limitations
 
@@ -63,7 +63,7 @@ Vercel is connected to this GitHub repository. The workspace root is the reposit
 
 ## Supabase backend schema (database applied, frontend integration pending)
 
-The initial schema in [`supabase/migrations/20261215121000_initial_mineseek_schema.sql`](./supabase/migrations/20261215121000_initial_mineseek_schema.sql) was applied to the connected Supabase project on 2026-12-15. It creates profiles, server listings, moderation submissions, votes, indexes, and RLS policies. A Supabase security advisor check returned no findings immediately after migration. This does not constitute a full penetration test or prove that the app is production-secure. The frontend is not yet connected to the database: the demo still uses localStorage and sample data. The next backend phase is wiring auth and data access, then testing policies and moderation end-to-end.
+The initial schema in [`supabase/migrations/20261215121000_initial_mineseek_schema.sql`](./supabase/migrations/20261215121000_initial_mineseek_schema.sql) and hardening migration [`20261215123000_rls_performance_and_status_guard_hardening.sql`](./supabase/migrations/20261215123000_rls_performance_and_status_guard_hardening.sql) were applied to the connected Supabase project on 2026-12-15. They create profiles, server listings, moderation submissions, votes, indexes, and RLS policies, optimize auth UID policy evaluation, and protect server publication status. Supabase security advisor reports no security findings. Performance advisor only reports unused indexes, expected before the frontend queries real data. This does not constitute a full penetration test or prove that the app is production-secure. This does not constitute a full penetration test or prove that the app is production-secure. The frontend is not yet connected to the database: the demo still uses localStorage and sample data. The next backend phase is wiring auth and data access, then testing policies and moderation end-to-end.
 
 ## Planned product milestones
 
