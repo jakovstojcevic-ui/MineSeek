@@ -63,6 +63,25 @@ create index if not exists submissions_owner_created_idx on public.server_submis
 create index if not exists submissions_status_created_idx on public.server_submissions(status, created_at desc);
 create index if not exists votes_server_idx on public.server_votes(server_id);
 
+-- Keep publication/moderation status server-controlled; client owners may edit listing details but cannot publish them.
+create or replace function public.guard_server_status_change()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  if auth.role() <> 'service_role' and new.status is distinct from old.status then
+    raise exception 'Server listing status can only be changed by trusted moderation.';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger servers_status_guard
+  before update on public.servers
+  for each row execute function public.guard_server_status_change();
+
 alter table public.profiles enable row level security;
 alter table public.servers enable row level security;
 alter table public.server_submissions enable row level security;
