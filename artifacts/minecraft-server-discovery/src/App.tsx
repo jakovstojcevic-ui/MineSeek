@@ -93,7 +93,7 @@ function HomePage() {
     <section className="shell section-block">
       <div className="relative overflow-hidden rounded-2xl bg-[#244c40] px-6 py-9 text-[#f4efdf] sm:px-10 sm:py-11">
         <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#d3a457]/20"/><div className="absolute -right-3 -top-11 h-44 w-44 rounded-full border border-[#d3a457]/20"/>
-        <div className="relative max-w-[650px]"><p className="mono mb-3 text-[11px] uppercase tracking-[.18em] text-[#e8bd6d]">KNOW A GOOD PLACE?</p><h2 className="serif mb-3 text-3xl sm:text-4xl">Leave the lantern on.</h2><p className="mb-6 max-w-lg text-[#d1ddd3]">Help another player find a community that feels like home. Add your server to the atlas—it takes a minute, and it’s free.</p><Link href="/submit" className="inline-flex items-center gap-2 rounded-lg bg-[#f0d28f] px-4 py-3 font-bold text-[#244439] no-underline hover:bg-[#f5dda4]" data-testid="button-list-server">List your server <ArrowRight size={16}/></Link></div>
+        <div className="relative max-w-[650px]"><p className="mono mb-3 text-[11px] uppercase tracking-[.18em] text-[#e8bd6d]">KNOW A GOOD PLACE?</p><h2 className="serif mb-3 text-3xl sm:text-4xl">Share your world.</h2><p className="mb-6 max-w-lg text-[#d1ddd3]">Help another player find a community that feels like home. Add your server to the atlas—it takes a minute, and it’s free.</p><Link href="/submit" className="inline-flex items-center gap-2 rounded-lg bg-[#f0d28f] px-4 py-3 font-bold text-[#244439] no-underline hover:bg-[#f5dda4]" data-testid="button-list-server">List your server <ArrowRight size={16}/></Link></div>
       </div>
     </section>
   </main>}</AppDataBridge>;
