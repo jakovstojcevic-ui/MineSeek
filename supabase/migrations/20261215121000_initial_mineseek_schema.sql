@@ -1,6 +1,6 @@
 -- MineSeek initial backend schema proposal.
--- DRAFT ONLY: this migration has NOT been applied to the connected Supabase database.
--- Apply only after reviewing the schema and moderation/auth flow.
+-- Applied to the connected Supabase project on 2026-12-15.
+-- The frontend is not yet wired to these tables; review the moderation/auth flow before opening public writes.
 
 create extension if not exists pgcrypto;
 
