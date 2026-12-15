@@ -18,7 +18,7 @@ A community-minded Minecraft server discovery atlas. Find a server that fits you
 - Scheduled CodeQL static security analysis for JavaScript/TypeScript
 - Snyk CLI workflow for workspace dependency scanning (requires a Snyk account token stored as GitHub Actions secret `SNYK_TOKEN`)
 - Dependabot weekly updates for npm/pnpm dependencies and GitHub Actions
-- Supabase schema deployed with RLS enabled on all four public tables; Supabase security advisor reports no security findings; RLS policies and status guard received a performance/security hardening migration
+- Supabase schema deployed with RLS enabled on all four public tables; Supabase security advisor reported no security findings after the hardening migration
 
 ## Important demo limitations
 
@@ -36,16 +36,25 @@ This is currently a frontend prototype, not a production server directory. Listi
 
 ## Run locally
 
-Requires Node.js 22+ and pnpm 10.26.1.
+Requires Node.js 22+ and pnpm 10.26.1. The repository includes a pnpm lockfile; use frozen installs so local and CI dependency versions stay consistent.
 
 ```bash
 corepack enable
 corepack prepare pnpm@10.26.1 --activate
-pnpm install --no-frozen-lockfile
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-## Security scanning\n\n- CodeQL runs automatically on pushes, pull requests, and weekly schedule.\n- Snyk workflow is also configured for pushes, pull requests, weekly schedule, and manual runs. To activate authenticated scans, create a Snyk account, connect/import this repository in Snyk, create a Snyk API token, then add it to GitHub repository Settings → Secrets and variables → Actions as `SNYK_TOKEN`. Never commit the token into source code or chat.\n- The Snyk workflow currently scans dependencies across the pnpm workspace and fails the scan step for high/critical severity issues once the secret is configured.\n\n## Checks
+For the full Windows walkthrough, see [docs/LOCAL_SETUP.md](./docs/LOCAL_SETUP.md).
+
+## Security scanning
+
+- CodeQL runs automatically on pushes, pull requests, and weekly schedule.
+- Snyk workflow runs on pushes, pull requests, weekly schedule, and manual runs. The repository secret `SNYK_TOKEN` must contain a Snyk API token. Never commit the token into source code or chat.
+- The Snyk workflow scans dependencies across the pnpm workspace and fails for high/critical severity findings.
+- Dependabot checks npm/pnpm dependencies and GitHub Actions weekly.
+
+## Checks
 
 ```bash
 pnpm typecheck
@@ -64,7 +73,7 @@ Vercel is connected to this GitHub repository. The workspace root is the reposit
 
 ## Supabase backend schema (database applied, frontend integration pending)
 
-The initial schema in [`supabase/migrations/20261215121000_initial_mineseek_schema.sql`](./supabase/migrations/20261215121000_initial_mineseek_schema.sql) and hardening migration [`20261215123000_rls_performance_and_status_guard_hardening.sql`](./supabase/migrations/20261215123000_rls_performance_and_status_guard_hardening.sql) were applied to the connected Supabase project on 2026-12-15. They create profiles, server listings, moderation submissions, votes, indexes, and RLS policies, optimize auth UID policy evaluation, and protect server publication status. Supabase security advisor reports no security findings. Performance advisor only reports unused indexes, expected before the frontend queries real data. This does not constitute a full penetration test or prove that the app is production-secure. This does not constitute a full penetration test or prove that the app is production-secure. The frontend is not yet connected to the database: the demo still uses localStorage and sample data. The next backend phase is wiring auth and data access, then testing policies and moderation end-to-end.
+The initial schema in [`supabase/migrations/20261215121000_initial_mineseek_schema.sql`](./supabase/migrations/20261215121000_initial_mineseek_schema.sql) and hardening migration [`20261215123000_rls_performance_and_status_guard_hardening.sql`](./supabase/migrations/20261215123000_rls_performance_and_status_guard_hardening.sql) were applied to the connected Supabase project on 2026-12-15. They create profiles, server listings, moderation submissions, votes, indexes, and RLS policies, optimize auth UID policy evaluation, and protect server publication status. Supabase security advisor reported no security findings after hardening. Performance advisor reported unused indexes, expected before the frontend queries real data. This does not constitute a full penetration test or prove that the app is production-secure. The frontend is not yet connected to the database: the demo still uses localStorage and sample data. The next backend phase is wiring auth and data access, then testing policies and moderation end-to-end.
 
 ## Planned product milestones
 
