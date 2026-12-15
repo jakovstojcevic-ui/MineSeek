@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Minecraft Server Discovery"
+description = "A responsive discovery site for Minecraft players to browse and search community servers, explore detailed profiles, and submit servers for listing."
+version = "1.0.0"
+id = "artifacts/minecraft-server-discovery"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19951
+
+[services.development]
+run = "pnpm --filter @workspace/minecraft-server-discovery run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/minecraft-server-discovery", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/minecraft-server-discovery/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19951"
+BASE_PATH = "/"
