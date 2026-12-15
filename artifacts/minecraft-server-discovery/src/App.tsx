@@ -15,7 +15,7 @@ function AppShell() {
       <div className="shell flex h-[72px] items-center justify-between gap-5">
         <Link href="/" className="flex items-center gap-3 no-underline" data-testid="link-home">
           <span className="brand-mark"><Compass size={21}/></span>
-          <span><span className="block serif text-[20px] leading-none text-[#fff2ce]">Lantern</span><span className="mono text-[9px] uppercase tracking-[.2em] text-[#b7c9bc]">server atlas</span></span>
+          <span><span className="block serif text-[20px] leading-none text-[#fff2ce]">MineSeek</span><span className="mono text-[9px] uppercase tracking-[.2em] text-[#b7c9bc]">server atlas</span></span>
         </Link>
         <nav aria-label="Main navigation" className="flex items-center gap-1">
           <Link href="/servers" className={`navlink nav-directory ${location.startsWith('/servers')?'active':''}`} data-testid="link-directory">Explore servers</Link>
@@ -34,7 +34,7 @@ function AppShell() {
     <footer className="mt-20 border-t border-[#d9d6ca] bg-[#e9e7dc] py-8 text-sm text-[#65736a]">
       <div className="shell grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
-          <div className="flex items-center gap-2"><span className="brand-mark !h-7 !w-7 !rounded-lg"><Compass size={16}/></span><span className="font-semibold text-[#254238]">Lantern Server Atlas</span></div>
+          <div className="flex items-center gap-2"><span className="brand-mark !h-7 !w-7 !rounded-lg"><Compass size={16}/></span><span className="font-semibold text-[#254238]">MineSeek</span></div>
           <p className="mb-0 mt-2">A community-made map to your next favorite world.</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:justify-end">
@@ -66,9 +66,9 @@ function HomePage() {
         <div className="relative z-10 max-w-[590px] fade-in">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#c99a51]/35 bg-[#e9b95e]/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#f0ca83]"><Sparkles size={13}/> THE KINDER SIDE OF MULTIPLAYER</div>
           <h1 className="serif hero-title mb-5 text-[clamp(2.8rem,6vw,4.9rem)] leading-[.97] tracking-[-.045em]">Find your <em className="font-medium text-[#e6b65e]">corner</em><br/>of the world.</h1>
-          <p className="mb-8 max-w-[470px] text-[17px] leading-7 text-[#d3dfd4]">A lantern-lit guide to Minecraft servers with good people, thoughtful moderation, and worlds worth coming home to.</p>
+          <p className="mb-8 max-w-[470px] text-[17px] leading-7 text-[#d3dfd4]">Discover Minecraft servers, find your next community, and share your own world.</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/servers" className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold no-underline" data-testid="button-explore-servers">Explore the atlas <ArrowRight size={17}/></Link>
+            <Link href="/servers" className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold no-underline" data-testid="button-explore-servers">Explore servers <ArrowRight size={17}/></Link>
             <a href="#featured" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 font-semibold text-[#f4efdf] no-underline transition hover:bg-white/10" data-testid="link-featured">See featured worlds <ChevronRight size={17}/></a>
           </div>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#b8c9bd]"><span className="flex items-center gap-2"><ShieldCheck size={15} className="text-[#e1b357]"/> Community-minded listings</span><span className="flex items-center gap-2"><Heart size={14} className="text-[#e1b357]"/> Free to explore</span></div>
