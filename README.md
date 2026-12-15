@@ -36,7 +36,7 @@ This is currently a frontend prototype, not a production server directory. Listi
 
 ## Run locally
 
-Requires Node.js 22+ and pnpm 10.26.1. The repository includes a pnpm lockfile; use frozen installs so local and CI dependency versions stay consistent.
+Requires Node.js 22+ and pnpm 10.26.1. The repository includes a pnpm lockfile. It currently needs a refresh to match the package manifest, so use the documented install command until that cleanup is completed.
 
 ```bash
 corepack enable
