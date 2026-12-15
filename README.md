@@ -15,6 +15,9 @@ A community-minded Minecraft server discovery atlas. Find a server that fits you
 - Submitted listings and votes saved to the current browser's `localStorage`
 - Vercel SPA fallback for direct navigation to app routes
 - GitHub Actions workflow for TypeScript checks and production build
+- Scheduled CodeQL static security analysis for JavaScript/TypeScript
+- Dependabot weekly updates for npm/pnpm dependencies and GitHub Actions
+- Supabase schema deployed with RLS enabled on all four public tables; security advisor currently reports no findings
 
 ## Important demo limitations
 
@@ -28,7 +31,7 @@ This is currently a frontend prototype, not a production server directory. Listi
 - Tailwind CSS and custom styles
 - pnpm workspace
 - Vercel hosting
-- Supabase project connected for planned backend (currently empty; schema draft not applied)
+- Supabase backend schema deployed; frontend still in demo/localStorage mode
 
 ## Run locally
 
@@ -58,13 +61,13 @@ Vercel is connected to this GitHub repository. The workspace root is the reposit
 - Output directory: `artifacts/minecraft-server-discovery/dist/public`
 - Vercel config: [`vercel.json`](./vercel.json)
 
-## Backend schema draft
+## Supabase backend schema (database applied, frontend integration pending)
 
-A first Supabase schema proposal is stored at [`supabase/migrations/20261215121000_initial_mineseek_schema.sql`](./supabase/migrations/20261215121000_initial_mineseek_schema.sql). It outlines profiles, server listings, moderation submissions, votes, indexes, and basic row-level security. It is intentionally **not applied** to the database yet; review the data model and authentication/moderation rules before running it. The schema alone does not make the app backend-connected.
+The initial schema in [`supabase/migrations/20261215121000_initial_mineseek_schema.sql`](./supabase/migrations/20261215121000_initial_mineseek_schema.sql) was applied to the connected Supabase project on 2026-12-15. It creates profiles, server listings, moderation submissions, votes, indexes, and RLS policies. A Supabase security advisor check returned no findings immediately after migration. This does not constitute a full penetration test or prove that the app is production-secure. The frontend is not yet connected to the database: the demo still uses localStorage and sample data. The next backend phase is wiring auth and data access, then testing policies and moderation end-to-end.
 
 ## Planned product milestones
 
-1. Review and apply the initial Supabase schema; define the secure moderation endpoint.
+1. Wire Supabase client, authentication, and shared server listings to the applied schema; keep public writes closed until moderation is ready.
 2. Replace local-only submissions with persistent server listings and moderation states.
 3. Add accounts/ownership so server owners can edit their own listings.
 4. Add safe server-address validation and optional real status checks.
