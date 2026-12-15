@@ -16,6 +16,7 @@ A community-minded Minecraft server discovery atlas. Find a server that fits you
 - Vercel SPA fallback for direct navigation to app routes
 - GitHub Actions workflow for TypeScript checks and production build
 - Scheduled CodeQL static security analysis for JavaScript/TypeScript
+- Snyk CLI workflow for workspace dependency scanning (requires a Snyk account token stored as GitHub Actions secret `SNYK_TOKEN`)
 - Dependabot weekly updates for npm/pnpm dependencies and GitHub Actions
 - Supabase schema deployed with RLS enabled on all four public tables; Supabase security advisor reports no security findings; RLS policies and status guard received a performance/security hardening migration
 
@@ -44,7 +45,7 @@ pnpm install --no-frozen-lockfile
 pnpm dev
 ```
 
-## Checks
+## Security scanning\n\n- CodeQL runs automatically on pushes, pull requests, and weekly schedule.\n- Snyk workflow is also configured for pushes, pull requests, weekly schedule, and manual runs. To activate authenticated scans, create a Snyk account, connect/import this repository in Snyk, create a Snyk API token, then add it to GitHub repository Settings → Secrets and variables → Actions as `SNYK_TOKEN`. Never commit the token into source code or chat.\n- The Snyk workflow currently scans dependencies across the pnpm workspace and fails the scan step for high/critical severity issues once the secret is configured.\n\n## Checks
 
 ```bash
 pnpm typecheck
