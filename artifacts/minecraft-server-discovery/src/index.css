@@ -1089,3 +1089,47 @@ footer {
   .server-card,.server-card::before,.server-card::after { transition:none !important; }
   .server-card:hover,.server-card:focus-within { transform:none !important; }
 }
+
+
+/* MineSeek: original Minecraft-inspired voxel scene (no generated server screenshots). */
+.hero-art { position:relative;overflow:hidden;isolation:isolate;border:1px solid rgba(198,151,72,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 55%,rgba(198,116,43,.13),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(50,104,75,.18),transparent 58%),linear-gradient(145deg,#151d19,#0d1210 72%); }
+.hero-art::before { content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(220,205,160,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(220,205,160,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse at center,#000 5%,transparent 78%);pointer-events:none; }
+.block-scene { position:absolute;inset:0;perspective:900px; }
+.voxel { position:absolute;display:block;width:clamp(54px,8vw,92px);aspect-ratio:1;clip-path:polygon(25% 0,100% 0,100% 75%,75% 100%,0 100%,0 25%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 8px 8px 18px rgba(255,255,255,.08),inset -12px -12px 24px rgba(0,0,0,.32),0 22px 40px rgba(0,0,0,.25);transform-style:preserve-3d;animation:voxel-drift 7s ease-in-out infinite; }
+.voxel i { position:absolute;inset:0;display:block;opacity:.65;background:linear-gradient(135deg,rgba(255,255,255,.18),transparent 42%,rgba(0,0,0,.2)); }
+.voxel-grass { background:linear-gradient(180deg,#5b8e4a 0 25%,#765438 26% 100%); }
+.voxel-diamond { background:linear-gradient(135deg,#164e54,#32b8ac 46%,#0d343c); }
+.voxel-amethyst { background:linear-gradient(135deg,#4c286d,#b17be0 48%,#34204d); }
+.voxel-stone { background:linear-gradient(135deg,#6a716c,#303a35 70%); }
+.voxel-grass::before,.voxel-diamond::before,.voxel-amethyst::before,.voxel-stone::before { content:"";position:absolute;inset:0 0 72% 0;background:rgba(255,255,255,.13); }
+.block-scene .voxel-grass { left:12%;top:23%;animation-delay:-1s; }
+.block-scene .voxel-diamond { right:13%;top:19%;width:clamp(48px,6.8vw,78px);animation-delay:-3s; }
+.block-scene .voxel-amethyst { left:20%;bottom:12%;width:clamp(42px,6vw,68px);animation-delay:-4.5s; }
+.block-scene .voxel-stone { right:18%;bottom:12%;width:clamp(38px,5vw,58px);animation-delay:-2s; }
+.hero-torch { position:absolute;left:50%;top:48%;width:34px;height:150px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px rgba(255,151,48,.25)); }
+.torch-handle { position:absolute;left:12px;bottom:0;width:10px;height:90px;border-radius:2px;background:linear-gradient(90deg,#51331d,#b17a43 45%,#57351d);box-shadow:inset 2px 0 rgba(255,255,255,.15); }
+.torch-flame { position:absolute;left:5px;top:0;width:24px;height:54px;background:radial-gradient(ellipse at 50% 75%,#fff5b4 0 14%,#ffc64c 34%,#f27a28 62%,rgba(242,122,40,0) 78%);filter:drop-shadow(0 0 14px rgba(255,155,47,.9));animation:torch-flicker .8s ease-in-out infinite alternate; }
+.hero-art-caption { position:absolute;left:24px;bottom:22px;display:grid;gap:6px;z-index:2; }
+.hero-art-caption .mono { color:#d5a14b;font-size:9px;letter-spacing:.2em; }
+.hero-art-caption strong { color:#e8e5dc;font-size:clamp(16px,2vw,22px);letter-spacing:-.04em; }
+.empty-world-panel { display:grid;grid-template-columns:minmax(150px,.65fr) 1fr;align-items:center;gap:24px;padding:28px;border:1px solid #29352e;border-radius:14px;background:linear-gradient(120deg,#151d19,#101513); }
+.empty-world-panel h3 { margin:0 0 8px;color:#eee9dc;font-size:clamp(20px,3vw,27px);letter-spacing:-.04em; }
+.empty-world-panel p:not(.mono) { max-width:540px;margin:0 0 18px;color:#aab5aa;font-size:13px;line-height:1.7; }
+.empty-world-blocks { position:relative;min-height:130px; }
+.empty-world-blocks .voxel-grass { left:8%;top:15%; }
+.empty-world-blocks .voxel-diamond { right:12%;top:0;width:66px;animation-delay:-2s; }
+.empty-world-blocks .voxel-amethyst { left:36%;bottom:0;width:48px;animation-delay:-4s; }
+.server-voxel-art,.profile-voxel-art { position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(49,113,84,.18),transparent 60%),linear-gradient(145deg,#1b2821,#101613); }
+.server-voxel-art .voxel { width:82px; }
+.server-voxel-art .voxel-grass { left:16%;top:15%; }
+.server-voxel-art .voxel-diamond { right:17%;top:10%;width:66px;animation-delay:-2s; }
+.server-voxel-art .voxel-amethyst { left:53%;bottom:-12%;width:58px;animation-delay:-4s; }
+.server-banner-shade { position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,12,10,.88),transparent 72%); }
+.profile-voxel-art { background:radial-gradient(ellipse at 50% 40%,rgba(191,124,49,.16),transparent 55%),linear-gradient(135deg,#17221c,#0b100e); }
+.profile-voxel-art .voxel-grass { left:13%;top:16%;width:clamp(100px,18vw,180px); }
+.profile-voxel-art .voxel-diamond { right:18%;top:8%;width:clamp(90px,15vw,150px);animation-delay:-2s; }
+.profile-voxel-art .voxel-amethyst { left:55%;bottom:-24%;width:clamp(80px,13vw,130px);animation-delay:-4s; }
+@keyframes voxel-drift { 0%,100% { transform:translateY(0) rotate(-7deg); } 50% { transform:translateY(-13px) rotate(3deg); } }
+@keyframes torch-flicker { from { transform:scale(.92) rotate(-3deg);opacity:.88; } to { transform:scale(1.08) rotate(3deg);opacity:1; } }
+@media(max-width:767px) { .hero-art-caption { left:16px;bottom:15px; }.hero-torch { top:43%;transform:translate(-50%,-50%) scale(.8); }.empty-world-panel { grid-template-columns:1fr;gap:4px;padding:22px; }.empty-world-blocks { min-height:108px; } }
+@media(prefers-reduced-motion:reduce) { .voxel,.torch-flame { animation:none !important; } }
