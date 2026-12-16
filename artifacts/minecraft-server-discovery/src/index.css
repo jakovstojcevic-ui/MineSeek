@@ -1845,3 +1845,11 @@ footer .brand-mark { border-color:rgba(220,242,219,.22)!important; }
 @media(prefers-reduced-motion:reduce) {
   .hero-wilderness-art { animation:none!important; }
 }
+
+
+/* Keep the compact navigation inside narrow phone viewports. */
+@media(max-width:430px) {
+  .topbar .shell { gap:8px!important; }
+  .topbar .nav-submit { gap:5px!important;padding-inline:10px!important;font-size:12px!important; }
+  .topbar .nav-submit svg { width:13px!important;height:13px!important; }
+}
