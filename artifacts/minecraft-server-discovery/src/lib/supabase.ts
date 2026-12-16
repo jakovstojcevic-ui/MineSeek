@@ -145,6 +145,8 @@ export async function signOut(session: AuthSession | null) {
     if (session && backendConfigured) {
       await fetch(authUrl('logout'), { method: 'POST', headers: apiHeaders(session) });
     }
+  } catch {
+    // Keep local sign-out effective if the auth server is unreachable.
   } finally {
     persistSession(null);
   }
