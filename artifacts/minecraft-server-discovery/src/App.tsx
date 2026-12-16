@@ -86,23 +86,15 @@ function HomePage() {
           </div>
 
         </div>
-        <div className="hero-visual relative min-h-[380px] w-full md:min-h-[440px]" aria-label="Animated End portal and rotating Minecraft blocks">
-          <div className="block-scene" aria-hidden="true">
-            <div className="portal-frame" aria-hidden="true">{Array.from({length:12},(_,i)=><PixelBlock material="end-frame" className="portal-frame-piece" key={i}/>)}</div>
-            <div className="portal-surface" aria-hidden="true"/>
-            <PixelBlock material="grass" className="hero-cube hero-cube-grass"/>
-            <PixelBlock material="diamond" className="hero-cube hero-cube-diamond"/>
-            <PixelBlock material="obsidian" className="hero-cube hero-cube-obsidian"/>
-            <PixelBlock material="stone" className="hero-cube hero-cube-stone"/>
-            <TorchIcon className="hero-torch"/>
-          </div>
+        <div className="hero-visual relative min-h-[380px] w-full md:min-h-[440px]" role="img" aria-label="Pixel-art campsite in a poplar forest">
+          <img src="/blocks/wilderness-camp.png" alt="" className="hero-wilderness-art" />
         </div>
       </div>
     </section>
     
     <section id="featured" className="shell section-block">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#999]">SERVER DIRECTORY</p><h2 className="m-0 text-4xl text-white">Recently listed servers</h2></div><Link href="/servers" className="inline-flex items-center gap-2 text-sm font-bold text-[#4f4f4f] no-underline hover:underline" data-testid="link-all-worlds">Browse all servers <ArrowRight size={16}/></Link></div>
-      {servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><PixelBlock material="grass" className="empty-cube empty-cube-grass"/><PixelBlock material="diamond" className="empty-cube empty-cube-diamond"/><PixelBlock material="obsidian" className="empty-cube empty-cube-obsidian"/></div><div><h3>No servers listed yet.</h3><p>There are no listings here yet. Add one to see how it appears in the directory. For now, submissions are saved only in this browser and are not visible to other visitors.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></div></div>}
+      {servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><img src="/blocks/wilderness-camp.png" alt="" className="empty-world-art" /></div><div><h3>No servers listed yet.</h3><p>There are no listings here yet. Add one to see how it appears in the directory. For now, submissions are saved only in this browser and are not visible to other visitors.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></div></div>}
     </section>
     <section className="shell section-block">
       <div className="relative overflow-hidden rounded-2xl bg-[#383838] px-6 py-9 text-[#f4efdf] sm:px-10 sm:py-11">
