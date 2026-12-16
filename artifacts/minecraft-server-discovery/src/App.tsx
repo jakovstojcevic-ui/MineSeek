@@ -185,7 +185,7 @@ function DirectoryMessage({ loading, error, onRetry }: { loading: boolean; error
   return <div className="directory-error" role="alert"><p>{error}</p><button className="btn-quiet" onClick={onRetry}>Try again</button></div>;
 }
 function HomePage() {
-  return <AppDataBridge>{({servers,vote})=><main>
+  return <AppDataBridge>{({servers,vote,loading,error,reload,updateStatus})=><main>
     <section className="hero">
       <div className="shell relative grid min-h-[470px] items-center py-16 md:grid-cols-[1fr_.85fr]">
         <div className="relative z-10 max-w-[590px] fade-in">
@@ -199,13 +199,17 @@ function HomePage() {
         </div>
         <div className="hero-visual relative min-h-[380px] w-full md:min-h-[440px]" role="img" aria-label="Pixel-art campsite in a poplar forest">
           <img src="/blocks/wilderness-camp.png" alt="" className="hero-wilderness-art" />
+          <PixelBlock material="grass" className="hero-cube hero-cube-grass"/>
+          <PixelBlock material="diamond" className="hero-cube hero-cube-diamond"/>
+          <PixelBlock material="stone" className="hero-cube hero-cube-stone"/>
         </div>
       </div>
     </section>
     
     <section id="featured" className="shell section-block">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#999]">SERVER DIRECTORY</p><h2 className="m-0 text-4xl text-white">Recently listed servers</h2></div><Link href="/servers" className="inline-flex items-center gap-2 text-sm font-bold text-[#4f4f4f] no-underline hover:underline" data-testid="link-all-worlds">Browse all servers <ArrowRight size={16}/></Link></div>
-      {servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><img src="/blocks/wilderness-camp.png" alt="" className="empty-world-art" /></div><div><h3>No servers listed yet.</h3><p>There are no listings here yet. Add one to see how it appears in the directory. For now, submissions are saved only in this browser and are not visible to other visitors.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></div></div>}
+      <DirectoryMessage loading={loading} error={error} onRetry={reload}/>
+      {!loading && !error && (servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote} onStatus={updateStatus}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><img src="/blocks/wilderness-camp.png" alt="" className="empty-world-art" /></div><div><h3>No servers listed yet.</h3><p>Published server listings will appear here for everyone to browse.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></div></div>)}
     </section>
     <section className="shell section-block">
       <div className="relative overflow-hidden rounded-2xl bg-[#383838] px-6 py-9 text-[#f4efdf] sm:px-10 sm:py-11">
@@ -215,23 +219,79 @@ function HomePage() {
     </section>
   </main>}</AppDataBridge>;
 }
-function ServerCard({server,onVote}:{server:ServerRecord;onVote:(id:string)=>void}) {
-  const [copied,setCopied]=useState(false);
+
+type StatusHookResult = { status: ServerStatus; ref: React.RefObject<HTMLElement | null> };
+const liveStatusCache = new Map<string, { savedAt: number; status: ServerStatus }>();
+function useLiveStatus(server: ServerRecord, onStatus?: (id: string, status: ServerStatus) => void, immediate = false): StatusHookResult {
+  const ref = useRef<HTMLElement>(null);
+  const [status, setStatus] = useState<ServerStatus>(() => {
+    const cached = liveStatusCache.get(server.id);
+    return cached && Date.now() - cached.savedAt < 60_000 ? cached.status : { state: 'unknown', online: 0, max: 0, version: null };
+  });
+  const onStatusRef = useRef(onStatus);
+  onStatusRef.current = onStatus;
+  useEffect(() => {
+    const cached = liveStatusCache.get(server.id);
+    if (cached && Date.now() - cached.savedAt < 60_000) {
+      setStatus(cached.status); onStatusRef.current?.(server.id, cached.status); return;
+    }
+    let cancelled = false;
+    const check = async () => {
+      setStatus({ state: 'checking', online: 0, max: 0, version: null });
+      const query = new URLSearchParams({ address: server.address, port: String(server.port), edition: server.edition });
+      try {
+        const response = await fetch(\`/api/server-status?\${query}\`);
+        if (!response.ok) throw new Error('Status unavailable');
+        const result = await response.json() as { online: boolean; players: number; max: number; version: string | null };
+        if (cancelled) return;
+        const next: ServerStatus = { state: result.online ? 'online' : 'offline', online: result.players, max: result.max, version: result.version };
+        liveStatusCache.set(server.id, { savedAt: Date.now(), status: next });
+        setStatus(next); onStatusRef.current?.(server.id, next);
+      } catch {
+        if (cancelled) return;
+        const next: ServerStatus = { state: 'unavailable', online: 0, max: 0, version: null };
+        liveStatusCache.set(server.id, { savedAt: Date.now(), status: next });
+        setStatus(next); onStatusRef.current?.(server.id, next);
+      }
+    };
+    if (immediate || typeof IntersectionObserver === 'undefined') { void check(); return () => { cancelled = true; }; }
+    const node = ref.current;
+    if (!node) return () => { cancelled = true; };
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); void check(); }
+    }, { rootMargin: '120px' });
+    observer.observe(node);
+    return () => { cancelled = true; observer.disconnect(); };
+  }, [server.id, server.address, server.port, server.edition, immediate]);
+  return { status, ref };
+}
+function statusLabel(status: ServerStatus) {
+  if (status.state === 'checking') return 'Checking live status…';
+  if (status.state === 'online') return \`Online · \${status.online}/\${status.max}\`;
+  if (status.state === 'offline') return 'Offline';
+  if (status.state === 'unavailable') return 'Status unavailable';
+  return 'Live status not checked';
+}
+function ServerCard({server,onVote,onStatus}:{server:ServerRecord;onVote:(id:string)=>Promise<string>;onStatus:(id:string,status:ServerStatus)=>void}) {
+  const [copied,setCopied]=useState(false); const [voteMessage,setVoteMessage]=useState('');
+  const { status, ref } = useLiveStatus(server,onStatus);
   const copy=async()=>{ try{await navigator.clipboard.writeText(server.ip);setCopied(true);window.setTimeout(()=>setCopied(false),1600);}catch{setCopied(false);} };
-  return <article className="server-card surface-card overflow-hidden rounded-2xl border border-[#d9d7cc] bg-[#fbfaf5]" data-testid={`card-server-${server.id}`}>
-    <Link href={`/servers/${server.slug}`} className="server-banner-link relative block h-[170px] overflow-hidden no-underline" data-testid={`link-profile-${server.id}`}><div className="server-voxel-art" aria-hidden="true"><PixelBlock material="grass" className="banner-cube banner-cube-grass"/><PixelBlock material="diamond" className="banner-cube banner-cube-diamond"/><PixelBlock material="obsidian" className="banner-cube banner-cube-obsidian"/></div><div className="server-banner-shade"/>{server.featured&&<span className="absolute left-3 top-3 rounded-full border border-[#f0cd84]/35 bg-[#313131]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.13em] text-[#f3d895]">Featured</span>}<span className="absolute bottom-3 left-4 serif text-[25px] text-white">{server.name}</span></Link>
+  const vote=async()=>{setVoteMessage(await onVote(server.id));};
+  return <article ref={ref} className="server-card surface-card overflow-hidden rounded-2xl border border-[#d9d7cc] bg-[#fbfaf5]" data-testid={\`card-server-\${server.id}\`}>
+    <Link href={\`/servers/\${server.slug}\`} className="server-banner-link relative block h-[170px] overflow-hidden no-underline" data-testid={\`link-profile-\${server.id}\`}><div className="server-voxel-art" aria-hidden="true"><PixelBlock material="grass" className="banner-cube banner-cube-grass"/><PixelBlock material="diamond" className="banner-cube banner-cube-diamond"/><PixelBlock material="obsidian" className="banner-cube banner-cube-obsidian"/></div><div className="server-banner-shade"/>{server.featured&&<span className="absolute left-3 top-3 rounded-full border border-[#f0cd84]/35 bg-[#313131]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.13em] text-[#f3d895]">Featured</span>}<span className="absolute bottom-3 left-4 serif text-[25px] text-white">{server.name}</span></Link>
     <div className="p-4">
       <p className="mb-2 text-sm font-semibold leading-5 text-[#4d4d4d]">{server.tagline}</p>
-      <div className="mb-3 flex flex-wrap gap-1.5">{server.modes.slice(0,3).map(mode=><span key={mode} className="mode-chip inline-flex min-h-9 items-center rounded-full bg-[#e8eee4] px-3 py-1 text-[11px] font-semibold text-[#545454]">{mode}</span>)}<span className="mode-chip inline-flex min-h-9 items-center rounded-full bg-[#f0e9da] px-3 py-1 text-[11px] font-medium text-[#896732]">Java {server.version}</span></div>
+      <div className="mb-3 flex flex-wrap gap-1.5">{server.modes.slice(0,3).map(mode=><span key={mode} className="mode-chip inline-flex min-h-9 items-center rounded-full bg-[#e8eee4] px-3 py-1 text-[11px] font-semibold text-[#545454]">{mode}</span>)}<span className="mode-chip inline-flex min-h-9 items-center rounded-full bg-[#f0e9da] px-3 py-1 text-[11px] font-medium text-[#896732]">{server.edition} {server.version}</span></div>
       <p className="mb-4 line-clamp-2 min-h-[40px] text-xs leading-5 text-[#59665e]">{server.description}</p>
     </div>
     <div className="card-footer border-t border-[#e7e4da] px-3 py-2">
-      <button className="card-copy inline-flex min-h-9 min-w-0 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-[#5e5e5e] transition" onClick={copy} data-testid={`button-copy-${server.id}`} aria-label={`Copy ${server.name} IP`} title={server.ip}>
-        <span className="mono min-w-0 truncate" aria-live="polite">{copied?'Copied':server.ip}</span>{copied?<Check size={14} className="shrink-0 text-[#6d6d6d]"/>:<Copy size={13} className="shrink-0"/>}
+      <button className="card-copy inline-flex min-h-9 min-w-0 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-[#5e5e5e] transition" onClick={copy} data-testid={\`button-copy-\${server.id}\`} aria-label={\`Copy \${server.name} IP\`} title={server.ip}>
+        <span className="mono min-w-0 truncate" aria-live="polite">{copied?'Copied':server.ip}</span>{copied?<Check size={14} className="shrink-0 text-[#6d6d6d}"/>:<Copy size={13} className="shrink-0"/>}
       </button>
-      <span className="card-online inline-flex min-h-9 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#56645b]" title="Demo status"><i className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8d8d8d]"/>Demo online status · {server.online}/{server.capacity}</span>
-      <button onClick={()=>onVote(server.id)} className="card-vote inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#946526] transition" data-testid={`button-vote-${server.id}`} aria-label={`Vote for ${server.name}`}><Vote size={14}/>{server.votes}</button>
-      <a href={server.discord} target="_blank" rel="noreferrer" className="card-discord inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#525252] no-underline transition" data-testid={`link-discord-${server.id}`}>Discord <ArrowRight size={12}/></a>
+      <span className={\`card-online status-\${status.state} inline-flex min-h-9 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#56645b]\`} title="Live status checked through the Minecraft status API" aria-live="polite"><i className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8d8d8d]"/>{statusLabel(status)}</span>
+      <button onClick={()=>{void vote();}} className="card-vote inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#946526] transition" data-testid={\`button-vote-\${server.id}\`} aria-label={\`Vote for \${server.name}\`}><Vote size={14}/>{server.votes}</button>
+      {server.discord && <a href={server.discord} target="_blank" rel="noreferrer" className="card-discord inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#525252] no-underline transition" data-testid={\`link-discord-\${server.id}\`}>Discord <ArrowRight size={12}/></a>}
+      {voteMessage && <span className="vote-result" role="status">{voteMessage}</span>}
     </div>
   </article>;
 }
