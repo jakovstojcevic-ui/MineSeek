@@ -1821,6 +1821,10 @@ footer .brand-mark { border-color:rgba(220,242,219,.22)!important; }
   pointer-events:none;
 }
 .empty-world-blocks { display:grid;place-items:center;min-height:154px; }
+.hero-wilderness-art, .empty-world-art {
+  -webkit-mask-image:radial-gradient(ellipse at 50% 52%,#000 55%,transparent 100%);
+  mask-image:radial-gradient(ellipse at 50% 52%,#000 55%,transparent 100%);
+}
 .empty-world-art {
   display:block;
   width:min(240px,72%);
