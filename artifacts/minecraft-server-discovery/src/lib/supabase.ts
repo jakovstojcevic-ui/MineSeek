@@ -109,7 +109,7 @@ async function restoreAuthSessionOnce(): Promise<AuthSession | null> {
       }));
       session = {
         ...refreshed,
-        expires_at: refreshed.expires_at || Math.floor(Date.now() / 1000) + refreshed.expires_in,
+        expires_at: refreshed.expires_at || Math.floor(Date.now() / 1000) + (refreshed.expires_in ?? 3600),
       };
     }
     const user = await parseResponse<AuthUser>(await fetch(authUrl('user'), {
