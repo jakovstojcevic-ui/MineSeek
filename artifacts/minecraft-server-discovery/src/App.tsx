@@ -128,7 +128,7 @@ function AppShell() {
 }
 function mapDirectoryRow(row: DirectoryRow): ServerRecord {
   const defaultPort = row.edition === 'Bedrock' ? 19132 : 25565;
-  const ip = row.port === defaultPort ? row.address : \`\${row.address}:\${row.port}\`;
+  const ip = row.port === defaultPort ? row.address : row.address + ':' + row.port;
   return {
     id: row.id, slug: row.slug, name: row.name, tagline: row.tagline, description: row.description,
     banner: '', ip, address: row.address, port: row.port, edition: row.edition, version: row.version,
