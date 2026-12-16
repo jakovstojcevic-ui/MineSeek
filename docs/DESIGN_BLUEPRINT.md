@@ -25,38 +25,41 @@ The current app is a frontend demo. Listings, player counts, votes, and browser-
 
 ---
 
-## 2. Recommended creative direction
+## 2. Selected creative direction
 
-### Working direction: The Lantern Atlas
+### Approved direction: A — Immersive Torch / Liquid Glass
 
-A premium, atmospheric discovery experience inspired by field guides, old travel journals, forest lodges, and the warm light of a lantern at dusk.
+**This direction has been selected by the project owner. Do not present another round of three concepts or quietly replace this direction.**
 
-The lantern is a subtle brand metaphor: MineSeek helps players find their way to a world and community worth exploring. It should not become a literal Minecraft torch logo repeated everywhere.
+MineSeek should feel like a focused, cinematic Minecraft discovery portal. Its signature is one large Minecraft-style torch, positioned around the center of the hero background, against a nearly black, uncluttered scene.
+
+**Core visual rules**
+- A large, recognizable torch is the central background focal point.
+- The background stays minimal: near-black/charcoal, a restrained warm orange halo, and only a few tiny ember particles if they improve the composition.
+- Do not put forests, castles, landscapes, detailed Minecraft builds, busy textures, floating decorative objects, or dense smoke behind the interface.
+- The torch/background layer stays fixed while page content and buttons scroll above it. Use a fixed background/visual layer; do not make the entire page fixed.
+- Keep the torch visible as a brand motif, but ensure it never reduces text contrast or covers important controls. Scale/crop it appropriately on mobile.
+- Buttons and selected navigation surfaces use black-tinted Liquid Glass: translucent dark fill, backdrop blur, fine subtle border, restrained specular highlight, and a controlled warm reflection.
+- Glass effects should feel tactile and premium, not like bright white frosted-glass cards. Avoid thick glowing outlines and excessive blur.
+- Use warm amber/orange only for the torch, active states, and small accents. The interface itself remains predominantly black and neutral.
+- The interface content should be clean and readable, with generous spacing and clear hierarchy.
 
 **Desired feeling**
-- Curious, welcoming, adventurous, calm, and crafted.
-- A little mysterious, but never gloomy or hostile.
-- Premium editorial design with a gaming-native understanding of Minecraft communities.
-- Strong visual hierarchy and generous breathing room.
+- Cinematic, mysterious, confident, modern, gaming-native.
+- Minimal and atmospheric rather than visually busy.
+- Premium without looking like a generic AI-generated SaaS landing page.
 
 **Avoid**
-- Generic AI-generated SaaS layouts and repetitive rounded-card grids.
-- Overusing Minecraft blocks, pixel fonts, creepers, grass textures, swords, or stock fantasy ornaments.
-- Glowing neon borders, excessive gradients, random floating particles, and motion without purpose.
-- Making every surface dark. Use contrast between deep forest/charcoal discovery areas and warm parchment-like reading surfaces where it improves readability.
+- Forest/castle/landscape scenes or highly detailed backgrounds.
+- Neon cyberpunk styling, rainbow gradients, excessive glow, or constant particle effects.
+- Repeating glass panels around every paragraph; reserve Liquid Glass for controls and a few meaningful surfaces.
+- Generic rounded-card grids and meaningless decorative widgets.
 - Fake live metrics, fake review counts, or fake verification badges.
 
-### Brand personality
-
-| Trait | Expression |
-|---|---|
-| Exploratory | Clear paths, maps, destination imagery, useful filters |
-| Welcoming | Human copy, approachable actions, no elitist server language |
-| Trustworthy | Honest status labels, clear metadata, restrained visual claims |
-| Crafted | Distinctive typography, considered spacing, intentional transitions |
-| Independent | Editorial curation rather than ad-like ranking patterns |
-
----
+### Three principles for every page
+1. The fixed torch atmosphere creates continuity across the site.
+2. Content remains readable and scrolls naturally above the background.
+3. Liquid Glass is a deliberate interaction surface, not a decoration applied to everything.
 
 ## 3. Visual system
 
@@ -66,18 +69,18 @@ These are starting tokens for exploration, not a command to mechanically recolor
 
 | Token | Suggested value | Use |
 |---|---|---|
-| Night canopy | `#101B18` | Deep page background / dark hero |
-| Forest | `#19352D` | Primary brand surface |
-| Moss | `#526B57` | Secondary accents and subtle UI |
-| Lantern brass | `#D6A34A` | Primary CTA, active marker, small highlights |
-| Ember | `#B96D3B` | Rare warm accent |
-| Parchment | `#F0EBDD` | Reading surfaces / light sections |
-| Paper | `#FAF8F1` | Cards and form surfaces |
-| Ink | `#202923` | Text on light surfaces |
-| Mist | `#B8C5BA` | Muted text on dark surfaces |
-| Border | `rgba(216, 205, 177, .16)` | Quiet dividers on dark surfaces |
+| Near black | `#070809` | Main page background |
+| Charcoal | `#111315` | Secondary dark surfaces |
+| Graphite | `#202326` | Quiet surface contrast |
+| Torch amber | `#F59A24` | Torch light and restrained active accents |
+| Ember | `#C65B18` | Rare warm accent |
+| Glass black | `rgba(12, 14, 16, .68)` | Liquid Glass control fill |
+| Glass border | `rgba(255, 255, 255, .20)` | Fine glass edge |
+| White | `#F5F5F5` | Primary text |
+| Muted | `#A7AAAE` | Secondary text |
+| Border | `rgba(255, 255, 255, .12)` | Quiet dividers |
 
-Use brass as an accent, not as a large-area background. Avoid low-contrast olive-on-black combinations. Check text, focus, disabled, and hover states separately.
+Keep orange/amber concentrated around the torch and small interaction cues. Check text, focus, disabled, and hover states separately. Avoid green/olive as a dominant brand color.
 
 ### Typography
 
@@ -92,8 +95,9 @@ Use brass as an accent, not as a large-area background. Avoid low-contrast olive
 - Prefer a small, consistent radius scale; not every element needs a pill shape.
 - Use borders, tonal shifts, and image composition before relying on heavy shadows.
 - Build a spacing scale and reuse it across navigation, sections, cards, and forms.
-- Use full-bleed imagery selectively for atmosphere; keep important text on stable, high-contrast surfaces.
-- Make server cards feel like editorial destination previews, not identical dashboard widgets.
+- The fixed torch is the only major background artwork on the home hero; do not layer detailed scenery behind it.
+- Use server screenshots only inside server listings/cards where they communicate the actual destination.
+- Use black-tinted Liquid Glass for primary/secondary buttons and selected navigation; keep reading surfaces calm and legible.
 
 ### Imagery and art direction
 
@@ -135,8 +139,8 @@ Keep navigation concise. On mobile, use a compact menu with clear keyboard and t
 
 Recommended composition:
 1. Compact top navigation with a distinctive wordmark.
-2. Hero with one memorable message, one clear primary CTA ("Explore servers"), one secondary CTA ("List your server"), and a strong world image.
-3. A compact discovery entry point: search field and/or a few high-value category shortcuts. Do not bury discovery behind a large decorative hero.
+2. Hero with one memorable message, one clear primary CTA ("Explore servers"), one secondary CTA ("List your server"), and the large fixed torch visual behind the content.
+3. A compact discovery entry point: search field and/or a few high-value category shortcuts. Keep the hero uncluttered; the torch is the only large background focal point.
 4. Featured destinations presented as a visually varied editorial collection.
 5. A short "How MineSeek works" explanation focused on discovery and honest listing information.
 6. A contribution section for server owners.
@@ -203,7 +207,9 @@ Motion should make the product feel responsive and alive, not distract from find
 ### Recommended motion
 
 - **Page entrance:** short, subtle fade/translate for major content groups, staggered only when it improves scanability.
-- **Hero atmosphere:** very restrained lantern glow or slow ambient light shift. Keep it CSS-based where possible; avoid a heavy always-running canvas.
+- **Fixed torch atmosphere:** the torch and its soft halo remain stationary while the page content scrolls. A tiny ambient glow shift is acceptable; avoid heavy canvas effects.
+- **Liquid Glass controls:** subtle highlight/border response on hover, press, and keyboard focus; keep motion quick and restrained.
+- **Liquid Glass buttons:** slight highlight/reflection and border change on hover/press, with a clear focus-visible state.
 - **Server cards:** image scale of only a few percent, slight elevation/border emphasis, and clear focus-visible state.
 - **Navigation:** short color/underline transitions.
 - **Filters:** animate open/close without delaying interaction.
