@@ -1,12 +1,8 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
 import { ArrowRight, Check, ChevronRight, Copy, Search, ShieldCheck, Vote, X } from 'lucide-react';
-import type { ServerRecord } from './servers';
-
-const STORAGE_KEY = 'lantern-server-submissions-v1';
-const VOTES_KEY = 'lantern-server-votes-v1';
-const getSubmitted = (): ServerRecord[] => { try { return (JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') as ServerRecord[]).map(entry => ({ ...entry, banner: '' })); } catch { return []; } };
-const getVotes = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(VOTES_KEY) || '{}') as Record<string, number>; } catch { return {}; } };
+import type { ServerRecord, ServerStatus } from './servers';
+import { backendConfigured, listenToAuthSession, loadPublishedServers, parseServerAddress, requestMagicLink, restoreAuthSession, signOut, submitServerListing, voteForServer, type AuthSession, type DirectoryRow, type ServerSubmission } from './lib/supabase';
 
 type PixelMaterial = 'grass' | 'diamond' | 'obsidian' | 'stone' | 'end-frame';
 const PIXEL_FACES = ['front', 'back', 'left', 'right', 'top', 'bottom'] as const;
@@ -22,8 +18,74 @@ function TorchIcon({ className = '' }: { className?: string }) {
 }
 
 
+
+type AuthContextValue = {
+  session: AuthSession | null;
+  ready: boolean;
+  openSignIn: () => void;
+  closeSignIn: () => void;
+  signOutUser: () => Promise<void>;
+};
+const AuthContext = createContext<AuthContextValue | null>(null);
+function useAuth() {
+  const value = useContext(AuthContext);
+  if (!value) throw new Error('MineSeek auth context is missing.');
+  return value;
+}
+function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [ready, setReady] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const stop = listenToAuthSession(next => { if (active) setSession(next); });
+    restoreAuthSession().then(next => { if (active) setSession(next); }).finally(() => { if (active) setReady(true); });
+    return () => { active = false; stop(); };
+  }, []);
+  const signOutUser = async () => { await signOut(session); setSession(null); };
+  const value = useMemo(() => ({
+    session, ready, openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false), signOutUser,
+  }), [session, ready]);
+  return <AuthContext.Provider value={value}>
+    {children}
+    {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)}/>}
+  </AuthContext.Provider>;
+}
+function SignInDialog({ onClose }: { onClose: () => void }) {
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setError(''); setMessage(''); setSending(true);
+    try {
+      await requestMagicLink(email, window.location.origin + window.location.pathname);
+      setMessage('Check your email for the one-time sign-in link, then return to MineSeek.');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'The sign-in link could not be sent.');
+    } finally { setSending(false); }
+  };
+  return <div className="auth-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title">
+      <button type="button" className="auth-dialog-close" onClick={onClose} aria-label="Close sign-in"><X size={18}/></button>
+      <p className="mono auth-dialog-kicker">MINESEEK ACCOUNT</p>
+      <h2 id="auth-dialog-title">Sign in to MineSeek.</h2>
+      <p>Use a one-time link to submit server listings and vote. You can browse without an account.</p>
+      <form onSubmit={submit}>
+        <label htmlFor="auth-email">Email address</label>
+        <input id="auth-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/>
+        <button type="submit" disabled={sending}>{sending ? 'Sending link…' : 'Email me a sign-in link'} <ArrowRight size={16}/></button>
+      </form>
+      {message && <p className="auth-dialog-message" role="status">{message}</p>}
+      {error && <p className="auth-dialog-error" role="alert">{error}</p>}
+      <p className="auth-dialog-footnote">For public sign-in, this Supabase project needs custom SMTP. Its built-in mailer only sends to project team addresses.</p>
+    </section>
+  </div>;
+}
+
 function AppShell() {
   const [location] = useLocation();
+  const { session, openSignIn, signOutUser } = useAuth();
   return <div className="min-h-[100dvh]">
     <header className="topbar sticky top-0 z-40">
       <div className="shell flex h-[72px] items-center justify-between gap-5">
@@ -34,6 +96,7 @@ function AppShell() {
         <nav aria-label="Main navigation" className="flex items-center gap-1">
           <Link href="/servers" className={`navlink nav-directory ${location.startsWith('/servers')?'active':''}`} data-testid="link-directory">Browse servers</Link>
           <Link href="/submit" className={`navlink hidden sm:block ${location==='/submit'?'active':''}`} data-testid="link-submit-nav">Submit a server</Link>
+          <button type="button" className="navlink hidden md:inline-flex" onClick={session ? () => { void signOutUser(); } : openSignIn} data-testid={session ? "button-sign-out" : "button-sign-in"}>{session ? "Sign out" : "Sign in"}</button>
           <Link href="/submit" className={`btn-primary nav-submit ml-2 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline ${location==='/submit'?'current':''}`} data-testid="button-submit-nav">Submit a server <ArrowRight size={15}/></Link>
         </nav>
       </div>
