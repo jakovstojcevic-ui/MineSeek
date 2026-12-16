@@ -125,16 +125,64 @@ function AppShell() {
     </footer>
   </div>;
 }
-function useServers() {
-  const [custom, setCustom] = useState<ServerRecord[]>(getSubmitted);
-  const [votes, setVotes] = useState<Record<string, number>>(getVotes);
-  const servers = useMemo(() => custom.map(s => ({...s, votes:s.votes+(votes[s.id]||0)})),[custom,votes]);
-  const vote = (id:string) => { const next={...votes,[id]:(votes[id]||0)+1}; setVotes(next); localStorage.setItem(VOTES_KEY,JSON.stringify(next)); };
-  const submit = (entry:ServerRecord) => { const next=[entry,...getSubmitted()]; setCustom(next); localStorage.setItem(STORAGE_KEY,JSON.stringify(next)); };
-  return {servers,vote,submit};
+function mapDirectoryRow(row: DirectoryRow): ServerRecord {
+  const defaultPort = row.edition === 'Bedrock' ? 19132 : 25565;
+  const ip = row.port === defaultPort ? row.address : \`\${row.address}:\${row.port}\`;
+  return {
+    id: row.id, slug: row.slug, name: row.name, tagline: row.tagline, description: row.description,
+    banner: '', ip, address: row.address, port: row.port, edition: row.edition, version: row.version,
+    modes: row.game_modes ?? [], online: 0, capacity: 0, status: 'unknown',
+    votes: row.votes_count ?? 0, discord: row.discord_url ?? '', region: row.region, featured: false,
+  };
 }
-function AppDataBridge({ children }: {children:(data:ReturnType<typeof useServers>)=>ReactNode}) {
-  const data=useServers(); return <>{children(data)}</>;
+function useServers(session: AuthSession | null, openSignIn: () => void) {
+  const [servers, setServers] = useState<ServerRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true); setError('');
+    loadPublishedServers(session).then(rows => {
+      if (!cancelled) setServers(rows.map(mapDirectoryRow));
+    }).catch(reason => {
+      if (!cancelled) setError(reason instanceof Error ? reason.message : 'The server directory could not be loaded.');
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [session?.access_token, refreshKey]);
+  const reload = () => setRefreshKey(key => key + 1);
+  const vote = async (id: string): Promise<string> => {
+    if (!session) { openSignIn(); return 'Sign in to vote for this server.'; }
+    try {
+      const count = await voteForServer(session, id);
+      setServers(current => current.map(server => server.id === id ? { ...server, votes: count } : server));
+      return 'Vote saved.';
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : '';
+      if (/duplicate key|server_votes_server_id_voter_id_key/i.test(message)) return 'You have already voted for this server.';
+      return 'Your vote could not be saved. Please try again.';
+    }
+  };
+  const updateStatus = (id: string, status: ServerStatus) => {
+    setServers(current => current.map(server => server.id === id ? {
+      ...server, status: status.state, online: status.online, capacity: status.max,
+    } : server));
+  };
+  const submit = async (entry: Omit<ServerSubmission, 'owner_id'>) => {
+    if (!session) { openSignIn(); throw new Error('Sign in before submitting a server.'); }
+    await submitServerListing(session, { ...entry, owner_id: session.user.id });
+  };
+  return { servers, loading, error, reload, vote, updateStatus, submit };
+}
+function AppDataBridge({ children }: { children: (data: ReturnType<typeof useServers>) => ReactNode }) {
+  const { session, openSignIn } = useAuth();
+  const data = useServers(session, openSignIn);
+  return <>{children(data)}</>;
+}
+function DirectoryMessage({ loading, error, onRetry }: { loading: boolean; error: string; onRetry: () => void }) {
+  if (loading) return <p className="directory-status" role="status">Loading the shared server directory…</p>;
+  if (!error) return null;
+  return <div className="directory-error" role="alert"><p>{error}</p><button className="btn-quiet" onClick={onRetry}>Try again</button></div>;
 }
 function HomePage() {
   return <AppDataBridge>{({servers,vote})=><main>
