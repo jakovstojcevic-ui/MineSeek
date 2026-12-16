@@ -1708,3 +1708,35 @@ footer .brand-mark { width: 28px !important; height: 28px !important; }
     animation: none !important;
   }
 }
+
+
+/* Portal texture stays still: no hue rotation, no spinning background layers. */
+.portal-surface {
+  animation: portal-static-glow 5s ease-in-out infinite !important;
+  rotate: none !important;
+  filter: none !important;
+  background-color: #10111d !important;
+  background-image: url('/blocks/end-portal.svg') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+}
+.portal-surface::before {
+  animation: none !important;
+  transform: none !important;
+  rotate: none !important;
+  opacity: .16 !important;
+  background-image: url('/blocks/end-portal.svg') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+}
+.portal-surface::after {
+  animation: none !important;
+  opacity: .2 !important;
+}
+@keyframes portal-static-glow {
+  0%, 100% { box-shadow: 0 0 22px rgba(92,70,133,.18), inset 0 0 22px #08080d; }
+  50% { box-shadow: 0 0 34px rgba(92,70,133,.3), inset 0 0 26px #08080d; }
+}
+
+/* Keep navigation and small labels consistent with the new direct voice. */
+.topbar .brand-mark + span .mono { letter-spacing: .14em !important; }
