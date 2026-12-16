@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
-import { ArrowRight, Check, ChevronRight, Copy, Heart, Leaf, Search, ShieldCheck, Sparkles, Vote, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Copy, Search, ShieldCheck, Vote, X } from 'lucide-react';
 import type { ServerRecord } from './servers';
 
 const STORAGE_KEY = 'lantern-server-submissions-v1';
