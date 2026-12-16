@@ -16,7 +16,7 @@ Last reviewed: 2026-12-15
 
 ## What is not finished yet
 
-- The frontend still uses sample server data and browser `localStorage` for demo submissions/votes.
+- The frontend no longer seeds fictional sample servers; submissions and votes remain browser-local in `localStorage`.
 - Supabase is not yet connected to the frontend.
 - No real user registration/login, shared server directory, moderation dashboard, or production server-status checker is implemented.
 - Current package scripts are `dev`, `typecheck`, and `build`. No dedicated lint or Playwright test script has been confirmed.

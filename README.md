@@ -7,7 +7,8 @@ A community-minded Minecraft server discovery atlas. Find a server that fits you
 
 ## Current features
 
-- Cinematic, responsive landing page and featured demo listings
+- Cinematic, responsive landing page with an animated Minecraft-inspired voxel scene
+- Empty community directory until real listings are connected; no fictional starter servers
 - Server directory with text search, game-mode/version filters, and sorting
 - Individual server profile pages
 - Copy server address and browser-local demo voting
@@ -22,7 +23,7 @@ A community-minded Minecraft server discovery atlas. Find a server that fits you
 
 ## Important demo limitations
 
-This is currently a frontend prototype, not a production server directory. Listings, online-player counts, votes, addresses, and community links are illustrative demo data. The submission form only saves to the submitting browser; it does not publish to a shared database or send a moderation request. There is no user account system, server-side validation, live Minecraft status query, or moderation/admin dashboard yet. Do not treat demo counts or addresses as real server data.
+This is currently a frontend prototype, not a production server directory. The directory starts empty rather than showing fictional servers or fabricated player counts. The submission form only saves a draft to the submitting browser; it does not publish to a shared database or send a moderation request. There is no user account system, server-side validation, live Minecraft status query, or moderation/admin dashboard yet. Do not treat demo counts or addresses as real server data.
 
 ## Tech stack
 
