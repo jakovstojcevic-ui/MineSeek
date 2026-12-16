@@ -35,14 +35,14 @@ function AppShell() {
       <div className="shell grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
           <div className="flex items-center gap-2"><span className="brand-mark !h-7 !w-7 !rounded-lg"><Compass size={16}/></span><span className="font-semibold text-[#254238]">MineSeek</span></div>
-          <p className="mb-0 mt-2">A community-made map to your next Minecraft world.</p>
+          <p className="mb-0 mt-2">Minecraft server directory.</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:justify-end">
           <nav aria-label="Footer navigation" className="flex items-center gap-4">
             <Link href="/servers" className="footer-link" data-testid="link-footer-directory">Explore servers</Link>
             <Link href="/submit" className="footer-link" data-testid="link-footer-submit">List your server</Link>
           </nav>
-          <span className="mono text-xs">Always free · Community atlas</span>
+          <span className="mono text-xs">MINESEEK</span>
         </div>
       </div>
     </footer>
@@ -64,32 +64,31 @@ function HomePage() {
     <section className="hero">
       <div className="shell relative grid min-h-[470px] items-center py-16 md:grid-cols-[1fr_.85fr]">
         <div className="relative z-10 max-w-[590px] fade-in">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#c99a51]/35 bg-[#e9b95e]/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#f0ca83]"><Sparkles size={13}/> THE KINDER SIDE OF MULTIPLAYER</div>
-          <h1 className="serif hero-title mb-5 text-[clamp(2.8rem,6vw,4.9rem)] leading-[.97] tracking-[-.045em]">Find your <em className="font-medium text-[#e6b65e]">corner</em><br/>of the world.</h1>
-          <p className="mb-8 max-w-[470px] text-[17px] leading-7 text-[#d3dfd4]">Discover Minecraft servers, find your next community, and share your own world.</p>
+          <h1 className="hero-title mb-5 text-[clamp(2.8rem,6vw,4.9rem)] leading-[.97] tracking-[-.045em]">Find a Minecraft server.</h1>
+          <p className="mb-8 max-w-[470px] text-[17px] leading-7 text-[#bdbdbd]">Browse server listings or add your own.</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/servers" className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold no-underline" data-testid="button-explore-servers">Explore servers <ArrowRight size={17}/></Link>
-            <a href="#featured" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 font-semibold text-[#f4efdf] no-underline transition hover:bg-white/10" data-testid="link-featured">See featured worlds <ChevronRight size={17}/></a>
+            <Link href="/servers" className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold no-underline" data-testid="button-explore-servers">Browse servers <ArrowRight size={17}/></Link>
+            <Link href="/submit" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 font-semibold text-white no-underline transition hover:bg-white/10" data-testid="link-featured">List a server <ChevronRight size={17}/></Link>
           </div>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#b8c9bd]"><span className="flex items-center gap-2"><ShieldCheck size={15} className="text-[#e1b357]"/> Community-minded listings</span><span className="flex items-center gap-2"><Heart size={14} className="text-[#e1b357]"/> Free to explore</span></div>
+
         </div>
-        <div className="hero-art absolute inset-y-0 right-[-12%] w-[70%] md:relative md:right-[-8%] md:h-[390px] md:w-[115%]" aria-label="Animated Minecraft-inspired blocks and torch">
-          <div className="block-scene" aria-hidden="true"><span className="voxel voxel-grass"><i/></span><span className="voxel voxel-diamond"><i/></span><span className="voxel voxel-amethyst"><i/></span><span className="voxel voxel-stone"><i/></span><span className="hero-torch"><i className="torch-flame"/><i className="torch-handle"/></span></div>
-          <div className="hero-art-caption"><span className="mono">MINECRAFT SERVER ATLAS</span><strong>Find your next world.</strong></div>
+        <div className="hero-visual relative min-h-[380px] w-full md:min-h-[440px]" aria-label="Animated End portal and rotating Minecraft blocks">
+          <div className="block-scene" aria-hidden="true">
+            <div className="portal-frame">{Array.from({length:12},(_,i)=><span className="portal-frame-piece" key={i}/>)}</div>
+            <div className="portal-surface"><i/><i/><i/></div>
+            <span className="voxel voxel-grass"><i className="face-top"/><i className="face-left"/><i className="face-right"/></span>
+            <span className="voxel voxel-diamond"><i className="face-top"/><i className="face-left"/><i className="face-right"/></span>
+            <span className="voxel voxel-amethyst"><i className="face-top"/><i className="face-left"/><i className="face-right"/></span>
+            <span className="voxel voxel-stone"><i className="face-top"/><i className="face-left"/><i className="face-right"/></span>
+            <span className="hero-torch"><i className="torch-flame"/><i className="torch-handle"/></span>
+          </div>
         </div>
-        <div className="absolute bottom-6 right-0 hidden items-center gap-2 text-xs text-[#b8c9bd] md:flex"><span className="h-1.5 w-1.5 rounded-full bg-[#e5b258]"/> A world of welcoming places</div>
       </div>
     </section>
-    <section className="shell section-block">
-      <div className="surface-card grid gap-4 rounded-2xl border border-[#d9d7cc] bg-[#f2f0e7] p-5 sm:grid-cols-3 sm:p-6">
-        <div className="flex items-start gap-3"><div className="rounded-xl bg-[#dce8d8] p-2.5 text-[#426751]"><ShieldCheck size={19}/></div><div><h3 className="mb-1 font-bold">Good communities first</h3><p className="m-0 text-sm leading-5 text-[#68776e]">Find servers that put people before player counts.</p></div></div>
-        <div className="flex items-start gap-3"><div className="rounded-xl bg-[#f2e4c9] p-2.5 text-[#a3722c]"><Compass size={19}/></div><div><h3 className="mb-1 font-bold">A world for your pace</h3><p className="m-0 text-sm leading-5 text-[#68776e]">Survival, creative, cozy, or something in between.</p></div></div>
-        <div className="flex items-start gap-3"><div className="rounded-xl bg-[#dce8d8] p-2.5 text-[#426751]"><Leaf size={19}/></div><div><h3 className="mb-1 font-bold">Independent & free</h3><p className="m-0 text-sm leading-5 text-[#68776e]">No sponsored rankings. Just useful places to begin.</p></div></div>
-      </div>
-    </section>
+    
     <section id="featured" className="shell section-block">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#a77532]">PLACES TO BEGIN</p><h2 className="serif m-0 text-4xl text-[#254238]">Community worlds</h2></div><Link href="/servers" className="inline-flex items-center gap-2 text-sm font-bold text-[#39644f] no-underline hover:underline" data-testid="link-all-worlds">View all worlds <ArrowRight size={16}/></Link></div>
-      {servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><span className="voxel voxel-grass"><i/></span><span className="voxel voxel-diamond"><i/></span><span className="voxel voxel-amethyst"><i/></span></div><div><p className="mono mb-2 text-[10px] uppercase tracking-[.18em] text-[#d6a34a]">THE ATLAS IS OPEN</p><h3>No community worlds yet.</h3><p>Be among the first to add a Minecraft server. Submissions are currently saved only in this browser. Shared public listings will come after accounts and moderation are ready.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Add the first server <ArrowRight size={15}/></Link></div></div>}
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#999]">SERVER DIRECTORY</p><h2 className="m-0 text-4xl text-white">Servers</h2></div><Link href="/servers" className="inline-flex items-center gap-2 text-sm font-bold text-[#39644f] no-underline hover:underline" data-testid="link-all-worlds">View all worlds <ArrowRight size={16}/></Link></div>
+      {servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><span className="voxel voxel-grass"><i/></span><span className="voxel voxel-diamond"><i/></span><span className="voxel voxel-amethyst"><i/></span></div><div><h3>No community worlds yet.</h3><p>Be among the first to add a Minecraft server. Submissions are currently saved only in this browser. Shared public listings will come after accounts and moderation are ready.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Add the first server <ArrowRight size={15}/></Link></div></div>}
     </section>
     <section className="shell section-block">
       <div className="relative overflow-hidden rounded-2xl bg-[#244c40] px-6 py-9 text-[#f4efdf] sm:px-10 sm:py-11">
