@@ -279,7 +279,7 @@ Keep data behavior separate from presentation where possible. Do not duplicate s
 
 1. Inspect the complete current routes, data types, and CSS before editing.
 2. Capture a baseline screenshot of every existing route at desktop and mobile sizes.
-3. Explore three distinct visual directions before selecting one. The Lantern Atlas is the preferred starting direction, not a reason to skip comparison.
+3. Implement the owner-approved A — Immersive Torch / Liquid Glass direction. The three-way comparison is complete; do not reopen concept selection.
 4. Lock the visual tokens and core interaction patterns.
 5. Redesign the home page and shared header/footer.
 6. Redesign directory cards, search, filters, and all directory states.
