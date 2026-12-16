@@ -141,10 +141,13 @@ export async function requestMagicLink(email: string, redirectTo: string) {
 }
 
 export async function signOut(session: AuthSession | null) {
-  if (session && backendConfigured) {
-    await fetch(authUrl('logout'), { method: 'POST', headers: apiHeaders(session) });
+  try {
+    if (session && backendConfigured) {
+      await fetch(authUrl('logout'), { method: 'POST', headers: apiHeaders(session) });
+    }
+  } finally {
+    persistSession(null);
   }
-  persistSession(null);
 }
 
 export async function loadPublishedServers(session?: AuthSession | null): Promise<DirectoryRow[]> {
