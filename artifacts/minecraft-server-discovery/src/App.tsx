@@ -241,7 +241,7 @@ function useLiveStatus(server: ServerRecord, onStatus?: (id: string, status: Ser
       setStatus({ state: 'checking', online: 0, max: 0, version: null });
       const query = new URLSearchParams({ address: server.address, port: String(server.port), edition: server.edition });
       try {
-        const response = await fetch(\`/api/server-status?\${query}\`);
+        const response = await fetch(`/api/server-status?${query}`);
         if (!response.ok) throw new Error('Status unavailable');
         const result = await response.json() as { online: boolean; players: number; max: number; version: string | null };
         if (cancelled) return;
@@ -268,7 +268,7 @@ function useLiveStatus(server: ServerRecord, onStatus?: (id: string, status: Ser
 }
 function statusLabel(status: ServerStatus) {
   if (status.state === 'checking') return 'Checking live status…';
-  if (status.state === 'online') return \`Online · \${status.online}/\${status.max}\`;
+  if (status.state === 'online') return `Online · ${status.online}/${status.max}`;
   if (status.state === 'offline') return 'Offline';
   if (status.state === 'unavailable') return 'Status unavailable';
   return 'Live status not checked';
@@ -278,20 +278,20 @@ function ServerCard({server,onVote,onStatus}:{server:ServerRecord;onVote:(id:str
   const { status, ref } = useLiveStatus(server,onStatus);
   const copy=async()=>{ try{await navigator.clipboard.writeText(server.ip);setCopied(true);window.setTimeout(()=>setCopied(false),1600);}catch{setCopied(false);} };
   const vote=async()=>{setVoteMessage(await onVote(server.id));};
-  return <article ref={ref} className="server-card surface-card overflow-hidden rounded-2xl border border-[#d9d7cc] bg-[#fbfaf5]" data-testid={\`card-server-\${server.id}\`}>
-    <Link href={\`/servers/\${server.slug}\`} className="server-banner-link relative block h-[170px] overflow-hidden no-underline" data-testid={\`link-profile-\${server.id}\`}><div className="server-voxel-art" aria-hidden="true"><PixelBlock material="grass" className="banner-cube banner-cube-grass"/><PixelBlock material="diamond" className="banner-cube banner-cube-diamond"/><PixelBlock material="obsidian" className="banner-cube banner-cube-obsidian"/></div><div className="server-banner-shade"/>{server.featured&&<span className="absolute left-3 top-3 rounded-full border border-[#f0cd84]/35 bg-[#313131]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.13em] text-[#f3d895]">Featured</span>}<span className="absolute bottom-3 left-4 serif text-[25px] text-white">{server.name}</span></Link>
+  return <article ref={ref} className="server-card surface-card overflow-hidden rounded-2xl border border-[#d9d7cc] bg-[#fbfaf5]" data-testid={`card-server-${server.id}`}>
+    <Link href={`/servers/${server.slug}`} className="server-banner-link relative block h-[170px] overflow-hidden no-underline" data-testid={`link-profile-${server.id}`}><div className="server-voxel-art" aria-hidden="true"><PixelBlock material="grass" className="banner-cube banner-cube-grass"/><PixelBlock material="diamond" className="banner-cube banner-cube-diamond"/><PixelBlock material="obsidian" className="banner-cube banner-cube-obsidian"/></div><div className="server-banner-shade"/>{server.featured&&<span className="absolute left-3 top-3 rounded-full border border-[#f0cd84]/35 bg-[#313131]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.13em] text-[#f3d895]">Featured</span>}<span className="absolute bottom-3 left-4 serif text-[25px] text-white">{server.name}</span></Link>
     <div className="p-4">
       <p className="mb-2 text-sm font-semibold leading-5 text-[#4d4d4d]">{server.tagline}</p>
       <div className="mb-3 flex flex-wrap gap-1.5">{server.modes.slice(0,3).map(mode=><span key={mode} className="mode-chip inline-flex min-h-9 items-center rounded-full bg-[#e8eee4] px-3 py-1 text-[11px] font-semibold text-[#545454]">{mode}</span>)}<span className="mode-chip inline-flex min-h-9 items-center rounded-full bg-[#f0e9da] px-3 py-1 text-[11px] font-medium text-[#896732]">{server.edition} {server.version}</span></div>
       <p className="mb-4 line-clamp-2 min-h-[40px] text-xs leading-5 text-[#59665e]">{server.description}</p>
     </div>
     <div className="card-footer border-t border-[#e7e4da] px-3 py-2">
-      <button className="card-copy inline-flex min-h-9 min-w-0 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-[#5e5e5e] transition" onClick={copy} data-testid={\`button-copy-\${server.id}\`} aria-label={\`Copy \${server.name} IP\`} title={server.ip}>
+      <button className="card-copy inline-flex min-h-9 min-w-0 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-[#5e5e5e] transition" onClick={copy} data-testid={`button-copy-${server.id}`} aria-label={`Copy ${server.name} IP`} title={server.ip}>
         <span className="mono min-w-0 truncate" aria-live="polite">{copied?'Copied':server.ip}</span>{copied?<Check size={14} className="shrink-0 text-[#6d6d6d}"/>:<Copy size={13} className="shrink-0"/>}
       </button>
-      <span className={\`card-online status-\${status.state} inline-flex min-h-9 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#56645b]\`} title="Live status checked through the Minecraft status API" aria-live="polite"><i className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8d8d8d]"/>{statusLabel(status)}</span>
-      <button onClick={()=>{void vote();}} className="card-vote inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#946526] transition" data-testid={\`button-vote-\${server.id}\`} aria-label={\`Vote for \${server.name}\`}><Vote size={14}/>{server.votes}</button>
-      {server.discord && <a href={server.discord} target="_blank" rel="noreferrer" className="card-discord inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#525252] no-underline transition" data-testid={\`link-discord-\${server.id}\`}>Discord <ArrowRight size={12}/></a>}
+      <span className={`card-online status-${status.state} inline-flex min-h-9 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#56645b]`} title="Live status checked through the Minecraft status API" aria-live="polite"><i className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8d8d8d]"/>{statusLabel(status)}</span>
+      <button onClick={()=>{void vote();}} className="card-vote inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#946526] transition" data-testid={`button-vote-${server.id}`} aria-label={`Vote for ${server.name}`}><Vote size={14}/>{server.votes}</button>
+      {server.discord && <a href={server.discord} target="_blank" rel="noreferrer" className="card-discord inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#525252] no-underline transition" data-testid={`link-discord-${server.id}`}>Discord <ArrowRight size={12}/></a>}
       {voteMessage && <span className="vote-result" role="status">{voteMessage}</span>}
     </div>
   </article>;
