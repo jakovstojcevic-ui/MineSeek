@@ -1740,3 +1740,56 @@ footer .brand-mark { width: 28px !important; height: 28px !important; }
 
 /* Keep navigation and small labels consistent with the new direct voice. */
 .topbar .brand-mark + span .mono { letter-spacing: .14em !important; }
+
+/* MineSeek polish: crisp Minecraft materials and one glass language for controls. */
+:root {
+  --ms-green: #78c65b;
+  --ms-green-bright: #9ce878;
+  --ms-cyan: #62e2dc;
+  --ms-glass: rgba(235, 246, 239, .075);
+  --ms-glass-hover: rgba(235, 246, 239, .15);
+  --ms-glass-border: rgba(226, 242, 231, .23);
+}
+.pixel-face { image-rendering: pixelated; }
+.pixel-block-grass .pixel-face:not(.pixel-face-top) { filter:saturate(1.2) contrast(1.06); }
+.pixel-block-diamond .pixel-face { filter:saturate(1.34) brightness(1.08); }
+.pixel-block-obsidian .pixel-face { filter:saturate(1.2) contrast(1.12); }
+.pixel-block-end-frame .pixel-face { filter:saturate(1.18) contrast(1.08); }
+.hero-kicker { color:var(--ms-green-bright)!important; }
+.hero-title em,.hero-title strong { color:var(--ms-green-bright)!important; }
+.hero .btn-primary,.nav-submit,.btn-primary,.btn-quiet,
+.card-copy,.card-vote,.card-discord,
+button:not([role="switch"]):not([role="checkbox"]),
+a[data-testid="link-featured"],
+.section-block > div.relative.overflow-hidden a,
+.detail-aside > a {
+  border:1px solid var(--ms-glass-border)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(248,255,249,.14),rgba(213,235,219,.045))!important;
+  color:#f2f7f1!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.16),0 8px 24px rgba(0,0,0,.24)!important;
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+button:not([role="switch"]):not([role="checkbox"]):hover,
+a[data-testid="link-featured"]:hover,
+.section-block > div.relative.overflow-hidden a:hover,
+.detail-aside > a:hover,
+.card-copy:hover,.card-vote:hover,.card-discord:hover {
+  border-color:rgba(222,248,225,.46)!important;
+  background:linear-gradient(145deg,rgba(248,255,249,.21),rgba(213,235,219,.085))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.23),0 10px 28px rgba(0,0,0,.3)!important;
+  transform:translateY(-1px);
+}
+button:active,a[data-testid="link-featured"]:active { transform:translateY(0) scale(.98); }
+button:focus-visible,a:focus-visible { outline:2px solid var(--ms-green-bright)!important;outline-offset:3px; }
+.btn-primary { color:#f7fff4!important; }
+.mode-chip { border-color:rgba(194,225,192,.18)!important;background:rgba(108,158,96,.12)!important;color:#cce9c3!important; }
+.detail-stat:first-child { background:rgba(91,148,78,.12)!important; }
+.detail-stat:nth-child(2) { background:rgba(199,153,73,.1)!important; }
+footer .brand-mark { border-color:rgba(220,242,219,.22)!important; }
+@media(prefers-reduced-motion:reduce) {
+  button,a { transition:none!important; }
+  button:hover,a:hover { transform:none!important; }
+}
