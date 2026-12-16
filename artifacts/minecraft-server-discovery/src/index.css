@@ -386,7 +386,7 @@ footer .brand-mark { color:#1d1d1d; }
 .card-copy:hover,.card-vote:hover,.card-discord:hover { color:#f1d18a; background:rgba(220,180,97,.08); }
 .card-copy:focus-visible,.card-vote:focus-visible,.card-discord:focus-visible { outline:2px solid #dfb454; outline-offset:2px; }
 .card-online { color:#adb9ae!important; }
-.card-online i { background:#939393!important; box-shadow:0 0 10px rgba(130,173,121,.28); }
+.card-online i { background:#939393!important; box-shadow:0 0 10px rgba(147,147,147,.28); }
 .editorial-grid > .server-card:nth-child(1) { box-shadow:0 24px 56px rgba(0,0,0,.3); }
 .section-block > .surface-card:first-child {
   border-color:#353535!important;
@@ -1092,7 +1092,7 @@ footer {
 
 
 /* MineSeek: original Minecraft-inspired voxel scene (no generated server screenshots). */
-.hero-art { position:relative;overflow:hidden;isolation:isolate;border:1px solid rgba(198,151,72,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 55%,rgba(198,116,43,.13),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(50,104,75,.18),transparent 58%),linear-gradient(145deg,#191919,#101010 72%); }
+.hero-art { position:relative;overflow:hidden;isolation:isolate;border:1px solid rgba(198,151,72,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 55%,rgba(198,116,43,.13),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(77,77,77,.18),transparent 58%),linear-gradient(145deg,#191919,#101010 72%); }
 .hero-art::before { content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(220,205,160,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(220,205,160,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse at center,#000 5%,transparent 78%);pointer-events:none; }
 .block-scene { position:absolute;inset:0;perspective:900px; }
 .voxel { position:absolute;display:block;width:clamp(54px,8vw,92px);aspect-ratio:1;clip-path:polygon(25% 0,100% 0,100% 75%,75% 100%,0 100%,0 25%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 8px 8px 18px rgba(255,255,255,.08),inset -12px -12px 24px rgba(0,0,0,.32),0 22px 40px rgba(0,0,0,.25);transform-style:preserve-3d;animation:voxel-drift 7s ease-in-out infinite; }
@@ -1119,7 +1119,7 @@ footer {
 .empty-world-blocks .voxel-grass { left:8%;top:15%; }
 .empty-world-blocks .voxel-diamond { right:12%;top:0;width:66px;animation-delay:-2s; }
 .empty-world-blocks .voxel-amethyst { left:36%;bottom:0;width:48px;animation-delay:-4s; }
-.server-voxel-art,.profile-voxel-art { position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(49,113,84,.18),transparent 60%),linear-gradient(145deg,#222222,#131313); }
+.server-voxel-art,.profile-voxel-art { position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(81,81,81,.18),transparent 60%),linear-gradient(145deg,#222222,#131313); }
 .server-voxel-art .voxel { width:82px; }
 .server-voxel-art .voxel-grass { left:16%;top:15%; }
 .server-voxel-art .voxel-diamond { right:17%;top:10%;width:66px;animation-delay:-2s; }
