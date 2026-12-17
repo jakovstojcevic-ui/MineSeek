@@ -17,7 +17,7 @@ A community-minded Minecraft server discovery atlas. Find a server that fits you
 - Vercel SPA fallback for direct navigation to app routes
 - GitHub Actions workflow for unit tests, TypeScript checks, and production build
 - CodeQL, Snyk workflow (requires `SNYK_TOKEN`), and Dependabot automation
-- GitHub Actions pinned to reviewed full commit SHAs, least-privilege workflow permissions, and frozen-lockfile installs
+- GitHub Actions pinned to reviewed full commit SHAs, least-privilege workflow permissions, and a scoped Snyk token
 
 ## Important limitations
 
@@ -44,7 +44,7 @@ Requires Node.js 22+ and pnpm 10.26.1. From the repository root:
 ```bash
 corepack enable
 corepack prepare pnpm@10.26.1 --activate
-pnpm install --frozen-lockfile
+pnpm install --no-frozen-lockfile
 pnpm dev
 ```
 
@@ -80,7 +80,7 @@ Vercel is connected to this GitHub repository. The workspace root is the reposit
 
 The connected Supabase project has the `profiles`, `servers`, `server_submissions`, and `server_votes` tables with RLS enabled. The frontend uses Supabase Auth and PostgREST through `artifacts/minecraft-server-discovery/src/lib/supabase.ts`.
 
-The applied migration versions are `20261215121503`, `20261215121600`, `20261216181012`, and `20261217203653`; migration files are stored under `supabase/migrations` with those version prefixes. All four public tables have RLS enabled. The latest security hardening removed unnecessary `TRUNCATE`, `TRIGGER`, `REFERENCES`, and `MAINTAIN` privileges from browser-facing roles while preserving the app's required read/insert access. The app does not expose a moderation dashboard or trusted approval path yet. Supabase still reports leaked-password protection disabled; the current app uses magic-link authentication, not password login. Review this setting before introducing password auth. This is not a full penetration test.
+The applied migration versions are `20261215121503`, `20261215121600`, `20261216181012`, and `20261217203653`; migration files are stored under `supabase/migrations` with those version prefixes. All four public tables have RLS enabled. The latest security hardening removed unnecessary `TRUNCATE`, `TRIGGER`, `REFERENCES`, and `MAINTAIN` privileges from browser-facing roles while preserving the app's required read/insert access. The app does not expose a moderation dashboard or trusted approval path yet. Supabase still reports leaked-password protection disabled; the current app uses magic-link authentication, not password login. Review this setting before introducing password auth. The pnpm lockfile is currently out of sync with the app package manifest; CI and Vercel temporarily use `--no-frozen-lockfile` until it is regenerated and checked in. This should be fixed before release. This is not a full penetration test.
 
 The browser may store the authenticated session locally; server listings, pending submissions, and votes are shared database records. Never expose a Supabase service-role key to the browser.
 
