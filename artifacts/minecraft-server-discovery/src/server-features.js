@@ -22,9 +22,9 @@ export const recordRecentId = (ids, id, max = 6) => {
 };
 
 export const formatServerAddress = (address, port = 25565) => {
-  const clean = String(address || '').trim().replace(/^https?:\\/\\//i, '').replace(/\\/+$/, '');
+  const clean = String(address || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   if (!clean) return '';
-  if (/^\\[[^\\]]+\\](?::\\d+)?$/.test(clean) || /:\\d+$/.test(clean)) return clean;
+  if (/^\[[^\]]+\](?::\d+)?$/.test(clean) || /:\d+$/.test(clean)) return clean;
   const parsedPort = Number(port);
   return Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535 && parsedPort !== 25565
     ? `${clean}:${parsedPort}`
@@ -32,6 +32,6 @@ export const formatServerAddress = (address, port = 25565) => {
 };
 
 export const buildServerProfileUrl = (origin, slug) => {
-  const base = String(origin || '').replace(/\\/$/, '');
+  const base = String(origin || '').replace(/\/$/, '');
   return `${base}/servers/${encodeURIComponent(slug)}`;
 };
