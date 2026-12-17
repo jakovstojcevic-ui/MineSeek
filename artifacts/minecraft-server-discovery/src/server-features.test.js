@@ -29,3 +29,12 @@ test('formatServerAddress preserves explicit ports and appends non-default ports
 test('buildServerProfileUrl creates a shareable profile URL', () => {
   assert.equal(buildServerProfileUrl('https://mineseek.test/', 'my-server'), 'https://mineseek.test/servers/my-server');
 });
+
+
+test('buildBedrockJoinUrl encodes the host and uses the selected port', async () => {
+  const { buildBedrockJoinUrl } = await import('./server-features.js');
+  assert.equal(buildBedrockJoinUrl('play.example', 19132), 'minecraft://connect?serverUrl=play.example&serverPort=19132');
+  assert.equal(buildBedrockJoinUrl('play server.example', 19133), 'minecraft://connect?serverUrl=play%20server.example&serverPort=19133');
+  assert.equal(buildBedrockJoinUrl('', 19132), '');
+  assert.equal(buildBedrockJoinUrl('play.example', 70000), '');
+});
