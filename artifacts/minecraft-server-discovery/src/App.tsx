@@ -1,12 +1,14 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
-import { ArrowRight, Check, ChevronRight, Copy, Search, ShieldCheck, Vote, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Copy, Heart, Search, ShieldCheck, Vote, X } from 'lucide-react';
 import type { ServerRecord } from './servers';
 
 const STORAGE_KEY = 'lantern-server-submissions-v1';
 const VOTES_KEY = 'lantern-server-votes-v1';
+const SAVED_KEY = 'mineseek-saved-servers-v1';
 const getSubmitted = (): ServerRecord[] => { try { return (JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') as ServerRecord[]).map(entry => ({ ...entry, banner: '' })); } catch { return []; } };
 const getVotes = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(VOTES_KEY) || '{}') as Record<string, number>; } catch { return {}; } };
+const getSaved = (): string[] => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]') as string[]; } catch { return []; } };
 
 type PixelMaterial = 'grass' | 'diamond' | 'obsidian' | 'stone' | 'end-frame';
 const PIXEL_FACES = ['front', 'back', 'left', 'right', 'top', 'bottom'] as const;
@@ -33,6 +35,7 @@ function AppShell() {
         </Link>
         <nav aria-label="Main navigation" className="flex items-center gap-1">
           <Link href="/servers" className={`navlink nav-directory ${location.startsWith('/servers')?'active':''}`} data-testid="link-directory">Browse servers</Link>
+          <Link href="/saved" className={`navlink hidden sm:block ${location==='/saved'?'active':''}`} data-testid="link-saved">Saved</Link>
           <Link href="/submit" className={`navlink hidden sm:block ${location==='/submit'?'active':''}`} data-testid="link-submit-nav">Submit a server</Link>
           <Link href="/submit" className={`btn-primary nav-submit ml-2 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline ${location==='/submit'?'current':''}`} data-testid="button-submit-nav">Submit a server <ArrowRight size={15}/></Link>
         </nav>
@@ -41,6 +44,7 @@ function AppShell() {
     <Switch>
       <Route path="/" component={HomePage}/>
       <Route path="/servers" component={DirectoryPage}/>
+      <Route path="/saved" component={SavedPage}/>
       <Route path="/servers/:slug" component={ProfilePage}/>
       <Route path="/submit" component={SubmitPage}/>
       <Route><NotFound/></Route>
@@ -65,16 +69,18 @@ function AppShell() {
 function useServers() {
   const [custom, setCustom] = useState<ServerRecord[]>(getSubmitted);
   const [votes, setVotes] = useState<Record<string, number>>(getVotes);
+  const [savedIds, setSavedIds] = useState<string[]>(getSaved);
   const servers = useMemo(() => custom.map(s => ({...s, votes:s.votes+(votes[s.id]||0)})),[custom,votes]);
   const vote = (id:string) => { const next={...votes,[id]:(votes[id]||0)+1}; setVotes(next); localStorage.setItem(VOTES_KEY,JSON.stringify(next)); };
+  const toggleSaved = (id:string) => { const next=savedIds.includes(id)?savedIds.filter(savedId=>savedId!==id):[...savedIds,id]; setSavedIds(next); localStorage.setItem(SAVED_KEY,JSON.stringify(next)); };
   const submit = (entry:ServerRecord) => { const next=[entry,...getSubmitted()]; setCustom(next); localStorage.setItem(STORAGE_KEY,JSON.stringify(next)); };
-  return {servers,vote,submit};
+  return {servers,vote,submit,savedIds,toggleSaved};
 }
 function AppDataBridge({ children }: {children:(data:ReturnType<typeof useServers>)=>ReactNode}) {
   const data=useServers(); return <>{children(data)}</>;
 }
 function HomePage() {
-  return <AppDataBridge>{({servers,vote})=><main>
+  return <AppDataBridge>{({servers,vote,savedIds,toggleSaved})=><main>
     <section className="hero">
       <div className="shell relative grid min-h-[470px] items-center py-16 md:grid-cols-[1fr_.85fr]">
         <div className="relative z-10 max-w-[590px] fade-in">
@@ -102,7 +108,16 @@ function HomePage() {
     
     <section id="featured" className="shell section-block">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#999]">SERVER DIRECTORY</p><h2 className="m-0 text-4xl text-white">Recently listed servers</h2></div><Link href="/servers" className="inline-flex items-center gap-2 text-sm font-bold text-[#4f4f4f] no-underline hover:underline" data-testid="link-all-worlds">Browse all servers <ArrowRight size={16}/></Link></div>
-      {servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><PixelBlock material="grass" className="empty-cube empty-cube-grass"/><PixelBlock material="diamond" className="empty-cube empty-cube-diamond"/><PixelBlock material="obsidian" className="empty-cube empty-cube-obsidian"/></div><div><h3>No servers listed yet.</h3><p>There are no listings here yet. Add one to see how it appears in the directory. For now, submissions are saved only in this browser and are not visible to other visitors.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></div></div>}
+      {servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote} saved={savedIds.includes(server.id)} onToggleSaved={toggleSaved}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><PixelBlock material="grass" className="empty-cube empty-cube-grass"/><PixelBlock material="diamond" className="empty-cube empty-cube-diamond"/><PixelBlock material="obsidian" className="empty-cube empty-cube-obsidian"/></div><div><h3>No servers listed yet.</h3><p>There are no listings here yet. Add one to see how it appears in the directory. For now, submissions are saved only in this browser and are not visible to other visitors.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></div></div>}
+    </section>
+    <section className="shell section-block screenshot-gallery">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em]">IN-GAME WORLDS</p><h2 className="m-0 text-4xl">A look inside Minecraft.</h2><p className="mt-3 max-w-xl text-sm">Real gameplay screenshots, not generated mockups.</p></div><span className="glass-pill mono">WORLD GALLERY · 01—03</span></div>
+      <div className="screenshot-grid">
+        <figure className="screenshot-card screenshot-card-wide"><img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Minecraft_Beta_1.8.1_Gameplay_Screenshot.png" alt="Minecraft landscape with blocky hills, trees and water" loading="lazy"/><figcaption><span>Overworld · landscape</span><a href="https://commons.wikimedia.org/wiki/File:Minecraft_Beta_1.8.1_Gameplay_Screenshot.png" target="_blank" rel="noreferrer">Xbox México · CC BY 3.0</a></figcaption></figure>
+        <figure className="screenshot-card"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b3/Screenshot_of_a_player_mining_for_diamonds_in_Minecraft.png" alt="Minecraft player mining diamond ore underground" loading="lazy"/><figcaption><span>Underground · diamond ore</span><a href="https://commons.wikimedia.org/wiki/File:Screenshot_of_a_player_mining_for_diamonds_in_Minecraft.png" target="_blank" rel="noreferrer">Xbox México · CC BY 3.0</a></figcaption></figure>
+        <figure className="screenshot-card"><img src="https://upload.wikimedia.org/wikipedia/commons/0/0f/Screenshot_from_the_Minecraft_End.png" alt="Minecraft End dimension landscape" loading="lazy"/><figcaption><span>The End · outer islands</span><a href="https://commons.wikimedia.org/wiki/File:Screenshot_from_the_Minecraft_End.png" target="_blank" rel="noreferrer">Xbox México · CC BY 3.0</a></figcaption></figure>
+      </div>
+      <p className="gallery-credit">Screenshots by Xbox México, sourced from Wikimedia Commons and used under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">Creative Commons Attribution 3.0</a>.</p>
     </section>
     <section className="shell section-block">
       <div className="relative overflow-hidden rounded-2xl bg-[#383838] px-6 py-9 text-[#f4efdf] sm:px-10 sm:py-11">
@@ -112,11 +127,11 @@ function HomePage() {
     </section>
   </main>}</AppDataBridge>;
 }
-function ServerCard({server,onVote}:{server:ServerRecord;onVote:(id:string)=>void}) {
+function ServerCard({server,onVote,saved,onToggleSaved}:{server:ServerRecord;onVote:(id:string)=>void;saved:boolean;onToggleSaved:(id:string)=>void}) {
   const [copied,setCopied]=useState(false);
   const copy=async()=>{ try{await navigator.clipboard.writeText(server.ip);setCopied(true);window.setTimeout(()=>setCopied(false),1600);}catch{setCopied(false);} };
   return <article className="server-card surface-card overflow-hidden rounded-2xl border border-[#d9d7cc] bg-[#fbfaf5]" data-testid={`card-server-${server.id}`}>
-    <Link href={`/servers/${server.slug}`} className="server-banner-link relative block h-[170px] overflow-hidden no-underline" data-testid={`link-profile-${server.id}`}><div className="server-voxel-art" aria-hidden="true"><PixelBlock material="grass" className="banner-cube banner-cube-grass"/><PixelBlock material="diamond" className="banner-cube banner-cube-diamond"/><PixelBlock material="obsidian" className="banner-cube banner-cube-obsidian"/></div><div className="server-banner-shade"/>{server.featured&&<span className="absolute left-3 top-3 rounded-full border border-[#f0cd84]/35 bg-[#313131]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.13em] text-[#f3d895]">Featured</span>}<span className="absolute bottom-3 left-4 serif text-[25px] text-white">{server.name}</span></Link>
+    <div className="server-banner-wrap relative"><Link href={`/servers/${server.slug}`} className="server-banner-link relative block h-[170px] overflow-hidden no-underline" data-testid={`link-profile-${server.id}`}><div className="server-voxel-art" aria-hidden="true"><PixelBlock material="grass" className="banner-cube banner-cube-grass"/><PixelBlock material="diamond" className="banner-cube banner-cube-diamond"/><PixelBlock material="obsidian" className="banner-cube banner-cube-obsidian"/></div><div className="server-banner-shade"/>{server.featured&&<span className="absolute left-3 top-3 rounded-full border border-[#f0cd84]/35 bg-[#313131]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.13em] text-[#f3d895]">Featured</span>}<span className="absolute bottom-3 left-4 serif text-[25px] text-white">{server.name}</span></Link><button type="button" className={`save-server-button ${saved?'is-saved':''}`} onClick={()=>onToggleSaved(server.id)} aria-label={saved?`Remove ${server.name} from saved servers`:`Save ${server.name}`} aria-pressed={saved} data-testid={`button-save-${server.id}`}><Heart size={17} fill={saved?'currentColor':'none'}/></button></div>
     <div className="p-4">
       <p className="mb-2 text-sm font-semibold leading-5 text-[#4d4d4d]">{server.tagline}</p>
       <div className="mb-3 flex flex-wrap gap-1.5">{server.modes.slice(0,3).map(mode=><span key={mode} className="mode-chip inline-flex min-h-9 items-center rounded-full bg-[#e8eee4] px-3 py-1 text-[11px] font-semibold text-[#545454]">{mode}</span>)}<span className="mode-chip inline-flex min-h-9 items-center rounded-full bg-[#f0e9da] px-3 py-1 text-[11px] font-medium text-[#896732]">Java {server.version}</span></div>
@@ -133,27 +148,32 @@ function ServerCard({server,onVote}:{server:ServerRecord;onVote:(id:string)=>voi
   </article>;
 }
 function DirectoryPage() {
-  return <AppDataBridge>{({servers,vote})=><DirectoryContent servers={servers} vote={vote}/>}</AppDataBridge>;
+  return <AppDataBridge>{({servers,vote,savedIds,toggleSaved})=><DirectoryContent servers={servers} vote={vote} savedIds={savedIds} toggleSaved={toggleSaved}/>}</AppDataBridge>;
 }
-function DirectoryContent({servers,vote}:{servers:ServerRecord[];vote:(id:string)=>void}) {
-  const [query,setQuery]=useState(''); const [mode,setMode]=useState('All modes'); const [version,setVersion]=useState('All versions'); const [sort,setSort]=useState('popular');
+function SavedPage() {
+  return <AppDataBridge>{({servers,vote,savedIds,toggleSaved})=><DirectoryContent servers={servers.filter(server=>savedIds.includes(server.id))} vote={vote} savedIds={savedIds} toggleSaved={toggleSaved} savedOnly/>}</AppDataBridge>;
+}
+function DirectoryContent({servers,vote,savedIds,toggleSaved,savedOnly=false}:{servers:ServerRecord[];vote:(id:string)=>void;savedIds:string[];toggleSaved:(id:string)=>void;savedOnly?:boolean}) {
+  const [query,setQuery]=useState(''); const [mode,setMode]=useState('All modes'); const [version,setVersion]=useState('All versions'); const [region,setRegion]=useState('All regions'); const [sort,setSort]=useState('popular');
   const versions=useMemo(()=>Array.from(new Set(servers.map(s=>s.version))).sort((a,b)=>b.localeCompare(a)),[servers]);
   const modes=useMemo(()=>Array.from(new Set(servers.flatMap(s=>s.modes))).sort(),[servers]);
-  const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return servers.filter(s=>(!q||[s.name,s.description,s.tagline,s.ip,...s.modes].join(' ').toLowerCase().includes(q))&&(mode==='All modes'||s.modes.includes(mode))&&(version==='All versions'||s.version===version)).sort((a,b)=>sort==='popular'?b.votes-a.votes:sort==='online'?b.online-a.online:a.name.localeCompare(b.name));},[servers,query,mode,version,sort]);
-  const clear=()=>{setQuery('');setMode('All modes');setVersion('All versions');setSort('popular');};
+  const regions=useMemo(()=>Array.from(new Set(servers.map(s=>s.region))).sort(),[servers]);
+  const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return servers.filter(s=>(!q||[s.name,s.description,s.tagline,s.ip,...s.modes].join(' ').toLowerCase().includes(q))&&(mode==='All modes'||s.modes.includes(mode))&&(version==='All versions'||s.version===version)&&(region==='All regions'||s.region===region)).sort((a,b)=>sort==='popular'?b.votes-a.votes:sort==='online'?b.online-a.online:a.name.localeCompare(b.name));},[servers,query,mode,version,region,sort]);
+  const clear=()=>{setQuery('');setMode('All modes');setVersion('All versions');setRegion('All regions');setSort('popular');};
   return <main className="shell min-h-[65vh] pt-10">
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#a77532]">SERVER DIRECTORY</p><h1 className="serif m-0 text-4xl text-[#343434] sm:text-5xl">Browse Minecraft servers.</h1><p className="mb-0 mt-3 text-[#68776e]">Search by server name, game mode, or Minecraft version.</p></div><span className="result-count mono rounded-full border border-[#d9d7cc] bg-[#f1efe6] px-3 py-2 text-xs text-[#5b5b5b]" data-testid="text-server-count">{filtered.length} {filtered.length===1?'server':'servers'} to explore</span></div>
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#a77532]">{savedOnly?'YOUR COLLECTION':'SERVER DIRECTORY'}</p><h1 className="serif m-0 text-4xl text-[#343434] sm:text-5xl">{savedOnly?'Saved servers.':'Browse Minecraft servers.'}</h1><p className="mb-0 mt-3 text-[#68776e]">Search by server name, game mode, or Minecraft version.</p></div><span className="result-count mono rounded-full border border-[#d9d7cc] bg-[#f1efe6] px-3 py-2 text-xs text-[#5b5b5b]" data-testid="text-server-count">{filtered.length} {filtered.length===1?'server':'servers'} to explore</span></div>
     <div className="surface-card filter-panel mb-7 rounded-2xl border border-[#d9d7cc] bg-[#f3f1e8] p-4 sm:p-5">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-[minmax(220px,1.5fr)_1fr_1fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1.5fr)_repeat(4,minmax(130px,1fr))]">
         <label className="filter-label" htmlFor="server-search">Search listings<div className="relative mt-1.5"><Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#657369]"/><input id="server-search" className="field search-field" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, game mode, or address" data-testid="input-server-search"/></div></label>
         <label className="filter-label" htmlFor="server-mode">Game mode<select id="server-mode" className="field mt-1.5" value={mode} onChange={e=>setMode(e.target.value)} aria-label="Filter by game mode" data-testid="select-mode"><option>All modes</option>{modes.map(m=><option key={m}>{m}</option>)}</select></label>
         <label className="filter-label" htmlFor="server-version">Minecraft version<select id="server-version" className="field mt-1.5" value={version} onChange={e=>setVersion(e.target.value)} aria-label="Filter by Minecraft version" data-testid="select-version"><option>All versions</option>{versions.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label className="filter-label" htmlFor="server-region">Region<select id="server-region" className="field mt-1.5" value={region} onChange={e=>setRegion(e.target.value)} aria-label="Filter by region" data-testid="select-region"><option>All regions</option>{regions.map(r=><option key={r}>{r}</option>)}</select></label>
         <label className="filter-label" htmlFor="server-sort">Sort by<select id="server-sort" className="field mt-1.5" value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort servers" data-testid="select-sort"><option value="popular">Most voted</option><option value="online">Most players</option><option value="name">Name A–Z</option></select></label>
       </div>
-      {(query||mode!=='All modes'||version!=='All versions')&&<button onClick={clear} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#617267] hover:text-[#a77532]" data-testid="button-clear-filters"><X size={13}/> Clear filters</button>}
+      {(query||mode!=='All modes'||version!=='All versions'||region!=='All regions')&&<button onClick={clear} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#617267] hover:text-[#a77532]" data-testid="button-clear-filters"><X size={13}/> Clear filters</button>}
     </div>
-    {filtered.length ? <div className="server-grid grid gap-5 pb-8 md:grid-cols-2 lg:grid-cols-3">{filtered.map(server=><ServerCard key={server.id} server={server} onVote={vote}/>)}</div>:
-      <div className="mb-10 rounded-2xl border border-dashed border-[#c8cfc2] bg-[#f3f1e8] px-6 py-16 text-center" data-testid="empty-servers"><span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#e1e9dc] text-[#666666]"><Search size={20}/></span><h2 className="serif mb-2 text-2xl text-[#343434]">No servers match your search.</h2>{servers.length===0 ? <><p className="mx-auto mb-5 max-w-sm text-sm text-[#6c7a70]">There are no server listings yet. Check back when servers have been added.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></> : <><p className="mx-auto mb-5 max-w-sm text-sm text-[#6c7a70]">Try a different search or remove one of the filters.</p><button onClick={clear} className="btn-primary rounded-lg px-4 py-2.5 text-sm font-bold" data-testid="button-reset-search">Reset search</button></>}</div>}
+    {filtered.length ? <div className="server-grid grid gap-5 pb-8 md:grid-cols-2 lg:grid-cols-3">{filtered.map(server=><ServerCard key={server.id} server={server} onVote={vote} saved={savedIds.includes(server.id)} onToggleSaved={toggleSaved}/>)}</div>:
+      <div className="mb-10 rounded-2xl border border-dashed border-[#c8cfc2] bg-[#f3f1e8] px-6 py-16 text-center" data-testid="empty-servers"><span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#e1e9dc] text-[#666666]"><Search size={20}/></span><h2 className="serif mb-2 text-2xl text-[#343434]">{savedOnly?'Nothing saved yet.':'No servers match your search.'}</h2>{savedOnly ? <><p className="mx-auto mb-5 max-w-sm text-sm text-[#6c7a70]">Tap the heart on any server card and it will appear here. Your saved list stays on this device.</p><Link href="/servers" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Browse servers <ArrowRight size={15}/></Link></> : servers.length===0 ? <><p className="mx-auto mb-5 max-w-sm text-sm text-[#6c7a70]">There are no server listings yet. Check back when servers have been added.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></> : <><p className="mx-auto mb-5 max-w-sm text-sm text-[#6c7a70]">Try a different search or remove one of the filters.</p><button onClick={clear} className="btn-primary rounded-lg px-4 py-2.5 text-sm font-bold" data-testid="button-reset-search">Reset search</button></>}</div>}
   </main>;
 }
 function ProfilePage() {
