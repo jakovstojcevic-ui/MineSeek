@@ -10,7 +10,7 @@ This is a practical project checklist, not a penetration-test report or a securi
 - Third-party GitHub Actions are pinned to full commit SHAs.
 - Checkout does not persist its GitHub token in the worktree.
 - Snyk's token is available only to the Snyk scan step, not dependency installation or other build steps.
-- CI, Snyk, and Vercel use `pnpm install --frozen-lockfile`.
+- CI, Snyk, and Vercel currently use `pnpm install --no-frozen-lockfile` because the committed lockfile is stale relative to the app manifest. This is a reproducibility/supply-chain hygiene gap; regenerate and commit the lockfile, then switch all environments to `--frozen-lockfile` before release.
 - Dependabot checks package and GitHub Actions updates weekly.
 - Vercel sends HSTS, nosniff, anti-framing, strict referrer, and restrictive permissions headers.
 - CodeQL and Snyk scans are configured.
@@ -58,6 +58,7 @@ After saving, verify that GitHub shows `main` as protected and that a test PR ca
 
 ## Release checklist
 
+- [ ] Regenerate and commit `pnpm-lock.yaml`, then enforce frozen installs.
 - [ ] `main` branch protection is enabled and verified.
 - [ ] Required CI, CodeQL, and Snyk checks are green.
 - [ ] No unresolved high/critical dependency or CodeQL findings.
