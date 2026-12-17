@@ -17,29 +17,31 @@ jobs:
     name: Snyk dependency vulnerability scan
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
         with:
           version: 10.26.1
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
-      - name: Install Snyk CLI
-        run: npm install --global snyk
+        run: pnpm install --frozen-lockfile
+      - name: Install pinned Snyk CLI
+        run: npm install --global snyk@1.1309.1
       - name: Authenticate and scan all workspace projects
-        if: env.SNYK_TOKEN != ''
-        run: snyk test --all-projects --severity-threshold=high
-      - name: Require Snyk token
-        if: env.SNYK_TOKEN == ''
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          echo 'SNYK_TOKEN is not configured.'
-          echo 'Add a Snyk API token in GitHub Settings > Secrets and variables > Actions.'
-          exit 1
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo 'SNYK_TOKEN is not configured in GitHub Actions secrets.'
+            exit 1
+          fi
+          snyk test --all-projects --severity-threshold=high
