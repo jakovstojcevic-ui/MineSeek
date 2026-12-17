@@ -39,7 +39,7 @@ export const buildServerProfileUrl = (origin, slug) => {
 export const buildBedrockJoinUrl = (address, port = 19132) => {
   const host = String(address || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   const parsedPort = Number(port);
-  if (!host || host.includes('/') || !Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) return '';
+  if (!host || /[\\s/?#]/.test(host) || !Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) return '';
   const params = new URLSearchParams({ serverUrl: host, serverPort: String(parsedPort) });
   return `minecraft://connect?${params.toString()}`;
 };
