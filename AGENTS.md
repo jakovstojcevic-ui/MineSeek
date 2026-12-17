@@ -26,6 +26,9 @@
 - Keep publication/moderation actions on a trusted server-side path.
 - Ask before destructive migrations, deleting data, changing authentication/RLS permissions, adding paid services, or deploying manually to production.
 - Validate and constrain user-supplied URLs/addresses. Do not introduce SSRF-prone status checks.
+- Keep RLS enabled on every exposed `public` table. Grant browser roles only the exact table/column privileges needed; do not grant `TRUNCATE`, `TRIGGER`, `REFERENCES`, or `MAINTAIN` to `anon`/`authenticated`.
+- Audit effective grants and RLS policies after every database change. New tables, sequences, and RPC functions need explicit least-privilege grants; do not assume platform default privileges are safe.
+- Keep GitHub Actions permissions minimal, pin third-party actions to full commit SHAs, scope secrets to the exact step that needs them, and use `pnpm install --frozen-lockfile` in CI/deployment.
 
 ## Verification
 Run from the repository root:
