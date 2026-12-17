@@ -12,6 +12,7 @@ This is a practical project checklist, not a penetration-test report or a securi
 - Snyk's token is available only to the Snyk scan step, not dependency installation or other build steps.
 - CI, Snyk, and Vercel use `pnpm install --frozen-lockfile`.
 - Dependabot checks package and GitHub Actions updates weekly.
+- Vercel sends HSTS, nosniff, anti-framing, strict referrer, and restrictive permissions headers.
 - CodeQL and Snyk scans are configured.
 
 ## Verified in Supabase
@@ -23,6 +24,7 @@ This is a practical project checklist, not a penetration-test report or a securi
 - The latest hardening migration (`20261217203653`) removed `TRUNCATE`, `TRIGGER`, `REFERENCES`, and `MAINTAIN` from `anon`, `authenticated`, and `service_role` on existing public tables.
 - Effective privileges were queried after the migration. Required SELECT/INSERT access remained; the removed privileges were false for all three roles.
 - The vote-count trigger function is SECURITY DEFINER with a fixed empty search path and EXECUTE revoked from browser roles.
+- The status API accepts only syntactically public hosts, uses a fixed HTTPS status-provider origin, encodes the target, enforces a timeout, and caches responses briefly. It does not directly connect to arbitrary user-supplied hosts.
 
 ## Required manual GitHub setting: protect `main`
 
@@ -51,6 +53,7 @@ After saving, verify that GitHub shows `main` as protected and that a test PR ca
 - Supabase reports **Leaked Password Protection Disabled**. MineSeek currently uses email magic links, not password authentication. Enable leaked-password protection before adding password sign-in.
 - The database's platform-owned `supabase_admin` role has broad default privileges for newly created objects in `public`. An attempt to alter those defaults was rejected by the platform role boundary. Therefore every future public table, sequence, and RPC/function migration must explicitly enable RLS where applicable and revoke/grant exact privileges. Do not assume a new public object is secure merely because existing tables are.
 - No moderation dashboard or trusted approval endpoint exists. Never allow a browser client to publish, approve, reject, or suspend listings.
+- Public live-status requests do not yet have application-level per-IP rate limiting; add a trusted rate-limit store before a larger public launch.
 - Never put a Supabase service-role/secret key in browser code, `VITE_*` variables, commits, or chat.
 
 ## Release checklist
