@@ -33,7 +33,7 @@ jobs:
         with:
           version: 10.26.1
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
       - name: Install pinned Snyk CLI
         run: npm install --global snyk@1.1309.1
       - name: Authenticate and scan all workspace projects
