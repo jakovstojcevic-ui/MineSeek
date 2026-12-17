@@ -31,12 +31,6 @@ jobs:
           version: 10.26.1
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
-      - name: Upload resolved lockfile for one-time synchronization
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: resolved-pnpm-lockfile
-          path: pnpm-lock.yaml
-          retention-days: 1
       - name: Unit tests
         run: pnpm test
       - name: Typecheck
