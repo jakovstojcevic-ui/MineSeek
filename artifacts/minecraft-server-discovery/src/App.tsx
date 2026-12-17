@@ -58,6 +58,7 @@ function AppShell() {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:justify-end">
           <nav aria-label="Footer navigation" className="flex items-center gap-4">
             <Link href="/servers" className="footer-link" data-testid="link-footer-directory">Browse servers</Link>
+            <Link href="/saved" className="footer-link" data-testid="link-footer-saved">Saved servers</Link>
             <Link href="/submit" className="footer-link" data-testid="link-footer-submit">Submit a server</Link>
           </nav>
           <span className="mono text-xs">MINESEEK</span>
