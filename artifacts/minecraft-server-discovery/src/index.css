@@ -1740,3 +1740,189 @@ footer .brand-mark { width: 28px !important; height: 28px !important; }
 
 /* Keep navigation and small labels consistent with the new direct voice. */
 .topbar .brand-mark + span .mono { letter-spacing: .14em !important; }
+
+
+/* MineSeek glass interface refresh — dark frosted surfaces, soft radii and crisp contrast. */
+:root {
+  --glass-fill: rgba(255,255,255,.075);
+  --glass-fill-strong: rgba(255,255,255,.11);
+  --glass-stroke: rgba(255,255,255,.16);
+  --glass-shadow: 0 18px 54px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.09);
+}
+html, body, #root { min-height:100%; background:#08090b !important; }
+body { color:#ededed !important; background:
+  radial-gradient(ellipse at 18% 18%, rgba(84,91,112,.13), transparent 34%),
+  radial-gradient(ellipse at 86% 62%, rgba(91,74,111,.11), transparent 32%),
+  #08090b !important;
+}
+.topbar {
+  background:rgba(10,11,14,.72) !important;
+  border-bottom:1px solid rgba(255,255,255,.11) !important;
+  backdrop-filter:blur(24px) saturate(170%);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);
+}
+.topbar .shell { height:76px; }
+.brand-mark {
+  background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.06)) !important;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.22) !important;
+}
+.navlink { border-radius:999px !important; color:rgba(255,255,255,.72) !important; }
+.navlink:hover,.navlink.active { background:rgba(255,255,255,.09) !important; color:#fff !important; }
+.navlink.active::after { display:none; }
+.btn-primary,.nav-submit {
+  color:#fff !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.075)) !important;
+  border:1px solid rgba(255,255,255,.25) !important;
+  border-radius:999px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.2);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.btn-primary:hover,.nav-submit:hover { background:rgba(255,255,255,.22) !important; transform:translateY(-2px); }
+.hero {
+  min-height:600px !important;
+  background:#08090b !important;
+  isolation:isolate;
+}
+.hero::before {
+  background:
+    linear-gradient(90deg,rgba(7,8,11,.96) 0%,rgba(7,8,11,.82) 42%,rgba(7,8,11,.46) 100%),
+    linear-gradient(0deg,rgba(7,8,11,.3),rgba(7,8,11,.12)),
+    url('https://upload.wikimedia.org/wikipedia/commons/0/0f/Screenshot_from_the_Minecraft_End.png') center 48% / cover no-repeat !important;
+  opacity:.9;
+}
+.hero::after {
+  opacity:.24 !important;
+  background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px) !important;
+  background-size:42px 42px !important;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 55%,rgba(0,0,0,.25) 100%) !important;
+}
+.hero-title { text-shadow:0 4px 35px rgba(0,0,0,.5) !important; }
+.hero .shell > .relative:first-child { min-height:600px; }
+.hero-visual { filter:drop-shadow(0 28px 42px rgba(0,0,0,.35)); }
+.section-block { padding-block:clamp(2.7rem,5vw,4.5rem); }
+.section-block h2,main h1,main h2,main h3 { color:#f5f5f7 !important; }
+main,main.shell { color:#e7e7e9 !important; }
+main p,main label,main li { color:rgba(239,240,244,.72) !important; }
+main a:not(.btn-primary),footer a { color:rgba(245,245,248,.82) !important; }
+main a:not(.btn-primary):hover,footer a:hover { color:#fff !important; }
+.section-block .mono,main .mono { color:rgba(226,228,235,.58) !important; }
+.surface-card,.server-card,.filter-panel,.form-paper,.submit-aside,
+.detail-copy,.detail-aside,.success-paper,.address-box,.empty-world-panel,
+[data-testid="empty-servers"],.profile-hero {
+  background:var(--glass-fill) !important;
+  border:1px solid var(--glass-stroke) !important;
+  border-radius:24px !important;
+  color:#ededf0 !important;
+  box-shadow:var(--glass-shadow) !important;
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+}
+.server-card { overflow:hidden !important; transition:transform .28s ease,border-color .28s ease,background .28s ease,box-shadow .28s ease; }
+.server-card:hover { transform:translateY(-5px); background:rgba(255,255,255,.105) !important; border-color:rgba(255,255,255,.28) !important; box-shadow:0 24px 62px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.13) !important; }
+.server-banner-link { border-radius:19px !important; margin:7px 7px 0; overflow:hidden; }
+.server-voxel-art,.profile-voxel-art { border-radius:18px; }
+.server-banner-shade { background:linear-gradient(0deg,rgba(4,5,8,.88),transparent 75%) !important; }
+.server-card .p-4 { padding:18px 18px 14px !important; }
+.server-card .p-4 p:first-child { color:#f2f2f4 !important; }
+.server-card .p-4 p { color:rgba(235,236,241,.66) !important; }
+.card-footer { background:rgba(0,0,0,.16) !important; border-color:rgba(255,255,255,.09) !important; padding:8px 12px !important; }
+.card-copy,.card-online,.card-discord,.card-vote { color:rgba(240,241,245,.75) !important; }
+.mode-chip,.result-count,.detail-stat {
+  background:rgba(255,255,255,.075) !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+  color:rgba(245,245,248,.86) !important;
+  border-radius:999px !important;
+}
+.mode-chip:hover { background:rgba(255,255,255,.13) !important; }
+.filter-panel,.form-paper,.submit-aside,.detail-copy,.detail-aside,.success-paper,.address-box {
+  background:rgba(255,255,255,.065) !important;
+  border:1px solid rgba(255,255,255,.15) !important;
+  border-radius:24px !important;
+}
+.field {
+  background:rgba(0,0,0,.28) !important;
+  color:#f6f6f8 !important;
+  border:1px solid rgba(255,255,255,.15) !important;
+  border-radius:14px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+.field::placeholder { color:rgba(236,237,242,.4) !important; }
+.field:focus,.field:focus-visible { border-color:rgba(255,255,255,.48) !important; outline:3px solid rgba(255,255,255,.08); }
+.filter-label { color:rgba(240,241,245,.72) !important; }
+.detail-stat { border-radius:16px !important; }
+.empty-world-panel { padding:24px !important; }
+.empty-world-panel h3,.empty-world-panel p,[data-testid="empty-servers"] h2,[data-testid="empty-servers"] p { color:#eee !important; }
+.save-server-button {
+  position:absolute; z-index:5; top:17px; right:17px;
+  display:grid; place-items:center; width:42px; height:42px;
+  border-radius:50%; color:#fff;
+  background:rgba(10,11,14,.5); border:1px solid rgba(255,255,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.24);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  transition:transform .2s ease,background .2s ease,border-color .2s ease;
+}
+.save-server-button:hover { transform:scale(1.07); background:rgba(255,255,255,.17); }
+.save-server-button.is-saved { color:#fff; background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.5); }
+.screenshot-gallery { padding-top:clamp(2rem,4vw,3rem); }
+.screenshot-gallery h2 { letter-spacing:-.045em; }
+.screenshot-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:16px; }
+.screenshot-card {
+  min-width:0; margin:0; overflow:hidden; position:relative;
+  border:1px solid rgba(255,255,255,.16); border-radius:22px;
+  background:rgba(255,255,255,.065); box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+}
+.screenshot-card-wide { grid-row:span 2; }
+.screenshot-card img { display:block; width:100%; height:100%; min-height:210px; object-fit:cover; filter:saturate(.88) contrast(1.03); transition:transform .5s ease,filter .5s ease; }
+.screenshot-card-wide img { min-height:440px; }
+.screenshot-card:hover img { transform:scale(1.035); filter:saturate(1.05) contrast(1.04); }
+.screenshot-card figcaption {
+  position:absolute; inset:auto 0 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+  padding:34px 16px 14px; color:#fff;
+  background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,0));
+  font-size:12px;
+}
+.screenshot-card figcaption span { font-weight:700; color:#fff; }
+.screenshot-card figcaption a { font:10px var(--app-font-mono); color:rgba(255,255,255,.74) !important; text-decoration:underline; text-underline-offset:3px; }
+.gallery-credit { margin:13px 2px 0; font-size:10px; color:rgba(230,232,238,.5) !important; }
+.gallery-credit a { text-decoration:underline; text-underline-offset:3px; }
+.glass-pill {
+  border:1px solid rgba(255,255,255,.18); border-radius:999px;
+  background:rgba(255,255,255,.07); padding:8px 12px;
+  color:rgba(240,241,245,.7); font-size:10px;
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+}
+.section-block > div.relative.overflow-hidden {
+  border:1px solid rgba(255,255,255,.15) !important;
+  border-radius:24px !important;
+  background:rgba(255,255,255,.065) !important;
+  box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+}
+.section-block > div.relative.overflow-hidden p { color:rgba(240,241,245,.68) !important; }
+.section-block > div.relative.overflow-hidden h2 { color:#fff !important; }
+.section-block > div.relative.overflow-hidden a { border-radius:999px !important; }
+footer { background:rgba(255,255,255,.035) !important; border-color:rgba(255,255,255,.1) !important; }
+footer .font-semibold,footer p,footer .mono { color:rgba(240,241,245,.58) !important; }
+:where(a,button,input,select,textarea):focus-visible { outline:2px solid rgba(255,255,255,.8) !important; outline-offset:3px; }
+@media(max-width:850px) {
+  .screenshot-grid { grid-template-columns:1fr 1fr; }
+  .screenshot-card-wide { grid-row:auto; grid-column:1 / -1; }
+  .screenshot-card-wide img { min-height:280px; max-height:360px; }
+}
+@media(max-width:600px) {
+  .hero,.hero .shell > .relative:first-child { min-height:0 !important; }
+  .hero .shell { padding-top:62px !important; padding-bottom:26px !important; }
+  .hero-visual { min-height:300px !important; }
+  .screenshot-grid { grid-template-columns:1fr; }
+  .screenshot-card-wide { grid-column:auto; }
+  .screenshot-card img,.screenshot-card-wide img { min-height:230px; max-height:290px; }
+  .screenshot-card figcaption { align-items:flex-start; flex-direction:column; }
+  .topbar .shell { height:68px; }
+  .navlink { padding-inline:10px !important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .screenshot-card img,.server-card,.save-server-button { transition:none !important; }
+}
