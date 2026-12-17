@@ -2043,3 +2043,31 @@ footer .font-semibold,footer p,footer .mono { color:rgba(240,241,245,.58) !impor
 @media(prefers-reduced-motion:reduce) {
   .card-compare,.card-share,.profile-actions button { transition:none!important; }
 }
+
+
+/* MineSeek cinematic profile + liquid-glass connection controls */
+.hero {
+  background-image:linear-gradient(90deg,rgba(8,10,10,.98) 0%,rgba(8,10,10,.88) 43%,rgba(8,10,10,.46) 100%),url("https://upload.wikimedia.org/wikipedia/commons/0/0f/Screenshot_from_the_Minecraft_End.png") !important;
+  background-size:cover !important;background-position:center 46% !important;
+}
+.hero::before { background:radial-gradient(ellipse at 75% 48%,rgba(221,170,88,.13),transparent 38%),linear-gradient(90deg,rgba(8,10,10,.74),rgba(8,10,10,.16)) !important; }
+.hero-torch { animation:hero-torch-glow 2.8s ease-in-out infinite alternate; }
+@keyframes hero-torch-glow { from { filter:drop-shadow(0 0 14px rgba(255,169,74,.3)); } to { filter:drop-shadow(0 0 30px rgba(255,169,74,.68)); } }
+.profile-hero { min-height:440px !important;border:1px solid rgba(255,255,255,.17) !important;border-radius:18px !important;background:#101312 !important;box-shadow:0 28px 80px rgba(0,0,0,.38) !important; }
+.profile-hero-backdrop { position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(8,10,10,.96) 0%,rgba(8,10,10,.77) 48%,rgba(8,10,10,.22) 100%),url("https://upload.wikimedia.org/wikipedia/commons/5/53/Minecraft_Beta_1.8.1_Gameplay_Screenshot.png");background-position:center;background-size:cover;filter:saturate(.62) contrast(1.08);transform:scale(1.015); }
+.profile-hero-shade { position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,7,7,.65),transparent 55%);pointer-events:none; }
+.profile-hero-content { position:relative;z-index:2;max-width:760px;padding:clamp(34px,6vw,76px); }
+.profile-eyebrow { color:#d5b77c !important;letter-spacing:.16em; }
+.profile-hero h1 { font-size:clamp(3rem,7vw,5.6rem) !important;line-height:.98;letter-spacing:-.065em; }
+.profile-hero p { color:#c1c7c1 !important; }
+.profile-actions { display:flex;flex-wrap:wrap;gap:10px;margin-top:24px; }
+.profile-actions .btn-primary,.profile-action { min-height:46px;padding:0 18px;border-radius:999px !important;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;font-size:13px;font-weight:700;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px); }
+.profile-actions .btn-primary { background:rgba(222,164,76,.88) !important;border:1px solid rgba(255,224,164,.65) !important;color:#171613 !important;box-shadow:0 8px 26px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.24); }
+.profile-action { background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.24);color:#e7e8e2;transition:background .2s,border-color .2s,transform .2s; }
+.profile-action:hover { background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.46);transform:translateY(-2px); }
+.profile-join-message { min-height:20px;margin-top:12px !important;color:#e3c88e !important;font-size:12px !important; }
+.detail-aside { background:rgba(25,28,27,.76) !important;border:1px solid rgba(255,255,255,.15) !important;border-radius:16px !important;box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.055) !important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px); }
+.detail-aside .address-box,.detail-aside .detail-stat { background:rgba(255,255,255,.045) !important;border:1px solid rgba(255,255,255,.11) !important;border-radius:12px !important; }
+.detail-aside .btn-quiet { color:#eee9dc !important;background:rgba(255,255,255,.09) !important;border:1px solid rgba(255,255,255,.19) !important;border-radius:999px !important; }
+.detail-copy { padding:28px !important;border:1px solid rgba(255,255,255,.12) !important;border-radius:16px !important;background:rgba(22,25,24,.58) !important;backdrop-filter:blur(12px); }
+@media(max-width:767px) { .profile-hero { min-height:510px !important; }.profile-hero-content { padding:30px 22px; }.profile-actions { align-items:stretch; }.profile-actions > * { flex:1 1 100%; }.detail-copy { padding:22px !important; } }
