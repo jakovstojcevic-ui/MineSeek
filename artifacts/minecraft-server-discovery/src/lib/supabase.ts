@@ -130,13 +130,13 @@ export function listenToAuthSession(callback: (session: AuthSession | null) => v
   return () => window.removeEventListener(AUTH_EVENT, handler);
 }
 
-export async function requestMagicLink(email: string, redirectTo: string) {
+export async function requestMagicLink(email: string, redirectTo: string, captchaToken: string) {
   if (!backendConfigured) throw new Error('Sign-in is not available until the database connection is configured.');
   const query = new URLSearchParams({ redirect_to: redirectTo });
   await parseResponse(await fetch(authUrl(`otp?${query}`), {
     method: 'POST',
     headers: apiHeaders(),
-    body: JSON.stringify({ email: email.trim(), create_user: true }),
+    body: JSON.stringify({ email: email.trim(), create_user: true, gotrue_meta_security: { captcha_token: captchaToken } }),
   }));
 }
 
