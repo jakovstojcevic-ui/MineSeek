@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type F
 import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
 import { ArrowRight, Check, ChevronRight, Copy, Search, ShieldCheck, Vote, X } from 'lucide-react';
 import type { ServerRecord, ServerStatus } from './servers';
+import { getLiveStatusCacheKey, getVersionOptions, matchesDirectoryFilters, normalizeDiscordInviteUrl } from './server-features.js';
+import { Turnstile } from './components/Turnstile';
 import { backendConfigured, listenToAuthSession, loadPublishedServers, parseServerAddress, requestMagicLink, restoreAuthSession, signOut, submitServerListing, voteForServer, type AuthSession, type DirectoryRow, type ServerSubmission } from './lib/supabase';
 
 type PixelMaterial = 'grass' | 'diamond' | 'obsidian' | 'stone' | 'end-frame';
@@ -42,6 +44,9 @@ function AuthProvider({ children }: { children: ReactNode }) {
     restoreAuthSession().then(next => { if (active) setSession(next); }).finally(() => { if (active) setReady(true); });
     return () => { active = false; stop(); };
   }, []);
+  useEffect(() => {
+    if (session) setSignInOpen(false);
+  }, [session]);
   const signOutUser = async () => { await signOut(session); setSession(null); };
   const value = useMemo(() => ({
     session, ready, openSignIn: () => setSignInOpen(true), closeSignIn: () => setSignInOpen(false), signOutUser,
@@ -56,13 +61,19 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setError(''); setMessage(''); setSending(true);
+    event.preventDefault(); setError(''); setMessage('');
+    if (!captchaToken) { setError('Complete the human verification first.'); return; }
+    setSending(true);
     try {
-      await requestMagicLink(email, window.location.origin + window.location.pathname);
+      await requestMagicLink(email, window.location.origin + window.location.pathname, captchaToken);
       setMessage('Check your email for the one-time sign-in link, then return to MineSeek.');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The sign-in link could not be sent.');
+      setCaptchaToken('');
+      setCaptchaReset(value => value + 1);
     } finally { setSending(false); }
   };
   return <div className="auth-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
@@ -74,7 +85,8 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
       <form onSubmit={submit}>
         <label htmlFor="auth-email">Email address</label>
         <input id="auth-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/>
-        <button type="submit" disabled={sending}>{sending ? 'Sending link…' : 'Email me a sign-in link'} <ArrowRight size={16}/></button>
+        <Turnstile onToken={setCaptchaToken} resetKey={captchaReset}/>
+        <button type="submit" disabled={sending || !captchaToken}>{sending ? 'Sending link…' : 'Email me a sign-in link'} <ArrowRight size={16}/></button>
       </form>
       {message && <p className="auth-dialog-message" role="status">{message}</p>}
       {error && <p className="auth-dialog-error" role="alert">{error}</p>}
@@ -119,6 +131,7 @@ function AppShell() {
           <nav aria-label="Footer navigation" className="flex items-center gap-4">
             <Link href="/servers" className="footer-link" data-testid="link-footer-directory">Browse servers</Link>
             <Link href="/submit" className="footer-link" data-testid="link-footer-submit">Submit a server</Link>
+            <button type="button" className="footer-link md:hidden" onClick={session ? () => { void signOutUser(); } : openSignIn} data-testid={session ? "button-footer-sign-out" : "button-footer-sign-in"}>{session ? "Sign out" : "Sign in"}</button>
           </nav>
           <span className="mono text-xs">MINESEEK</span>
         </div>
@@ -225,45 +238,53 @@ type StatusHookResult = { status: ServerStatus; ref: React.RefObject<HTMLElement
 const liveStatusCache = new Map<string, { savedAt: number; status: ServerStatus }>();
 function useLiveStatus(server: ServerRecord, onStatus?: (id: string, status: ServerStatus) => void, immediate = false): StatusHookResult {
   const ref = useRef<HTMLElement>(null);
+  const cacheKey = getLiveStatusCacheKey(server);
   const [status, setStatus] = useState<ServerStatus>(() => {
-    const cached = liveStatusCache.get(server.id);
+    const cached = liveStatusCache.get(cacheKey);
     return cached && Date.now() - cached.savedAt < 60_000 ? cached.status : { state: 'unknown', online: 0, max: 0, version: null };
   });
   const onStatusRef = useRef(onStatus);
   onStatusRef.current = onStatus;
   useEffect(() => {
-    const cached = liveStatusCache.get(server.id);
+    const cached = liveStatusCache.get(cacheKey);
     if (cached && Date.now() - cached.savedAt < 60_000) {
       setStatus(cached.status); onStatusRef.current?.(server.id, cached.status); return;
     }
     let cancelled = false;
+    const controller = new AbortController();
     const check = async () => {
       setStatus({ state: 'checking', online: 0, max: 0, version: null });
       const query = new URLSearchParams({ address: server.address, port: String(server.port), edition: server.edition });
       try {
-        const response = await fetch(`/api/server-status?${query}`);
+        const response = await fetch(`/api/server-status?${query}`, { signal: controller.signal });
         if (!response.ok) throw new Error('Status unavailable');
         const result = await response.json() as { online: boolean; players: number; max: number; version: string | null };
         if (cancelled) return;
-        const next: ServerStatus = { state: result.online ? 'online' : 'offline', online: result.players, max: result.max, version: result.version };
-        liveStatusCache.set(server.id, { savedAt: Date.now(), status: next });
+        if (typeof result.online !== 'boolean') throw new Error('Invalid status response');
+        const next: ServerStatus = {
+          state: result.online ? 'online' : 'offline',
+          online: Number.isFinite(result.players) ? Math.max(0, result.players) : 0,
+          max: Number.isFinite(result.max) ? Math.max(0, result.max) : 0,
+          version: typeof result.version === 'string' ? result.version : null,
+        };
+        liveStatusCache.set(cacheKey, { savedAt: Date.now(), status: next });
         setStatus(next); onStatusRef.current?.(server.id, next);
       } catch {
         if (cancelled) return;
         const next: ServerStatus = { state: 'unavailable', online: 0, max: 0, version: null };
-        liveStatusCache.set(server.id, { savedAt: Date.now(), status: next });
+        liveStatusCache.set(cacheKey, { savedAt: Date.now(), status: next });
         setStatus(next); onStatusRef.current?.(server.id, next);
       }
     };
-    if (immediate || typeof IntersectionObserver === 'undefined') { void check(); return () => { cancelled = true; }; }
+    if (immediate || typeof IntersectionObserver === 'undefined') { void check(); return () => { cancelled = true; controller.abort(); }; }
     const node = ref.current;
-    if (!node) return () => { cancelled = true; };
+    if (!node) return () => { cancelled = true; controller.abort(); };
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); void check(); }
     }, { rootMargin: '120px' });
     observer.observe(node);
-    return () => { cancelled = true; observer.disconnect(); };
-  }, [server.id, server.address, server.port, server.edition, immediate]);
+    return () => { cancelled = true; observer.disconnect(); controller.abort(); };
+  }, [cacheKey, immediate]);
   return { status, ref };
 }
 function statusLabel(status: ServerStatus) {
@@ -276,6 +297,7 @@ function statusLabel(status: ServerStatus) {
 function ServerCard({server,onVote,onStatus}:{server:ServerRecord;onVote:(id:string)=>Promise<string>;onStatus:(id:string,status:ServerStatus)=>void}) {
   const [copied,setCopied]=useState(false); const [voteMessage,setVoteMessage]=useState('');
   const { status, ref } = useLiveStatus(server,onStatus);
+  const discordUrl = normalizeDiscordInviteUrl(server.discord);
   const copy=async()=>{ try{await navigator.clipboard.writeText(server.ip);setCopied(true);window.setTimeout(()=>setCopied(false),1600);}catch{setCopied(false);} };
   const vote=async()=>{setVoteMessage(await onVote(server.id));};
   return <article ref={ref} className="server-card surface-card overflow-hidden rounded-2xl border border-[#d9d7cc] bg-[#fbfaf5]" data-testid={`card-server-${server.id}`}>
@@ -291,7 +313,7 @@ function ServerCard({server,onVote,onStatus}:{server:ServerRecord;onVote:(id:str
       </button>
       <span className={`card-online status-${status.state} inline-flex min-h-9 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#56645b]`} title="Live status checked through the Minecraft status API" aria-live="polite"><i className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8d8d8d]"/>{statusLabel(status)}</span>
       <button onClick={()=>{void vote();}} className="card-vote inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#946526] transition" data-testid={`button-vote-${server.id}`} aria-label={`Vote for ${server.name}`}><Vote size={14}/>{server.votes}</button>
-      {server.discord && <a href={server.discord} target="_blank" rel="noreferrer" className="card-discord inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#525252] no-underline transition" data-testid={`link-discord-${server.id}`}>Discord <ArrowRight size={12}/></a>}
+      {discordUrl && <a href={discordUrl} target="_blank" rel="noopener noreferrer" className="card-discord inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-bold text-[#525252] no-underline transition" data-testid={`link-discord-${server.id}`}>Discord <ArrowRight size={12}/></a>}
       {voteMessage && <span className="vote-result" role="status">{voteMessage}</span>}
     </div>
   </article>;
@@ -301,20 +323,25 @@ function DirectoryPage() {
 }
 function DirectoryContent({servers,vote,loading,error,reload,onStatus}:{servers:ServerRecord[];vote:(id:string)=>Promise<string>;loading:boolean;error:string;reload:()=>void;onStatus:(id:string,status:ServerStatus)=>void}) {
   const [query,setQuery]=useState(''); const [mode,setMode]=useState('All modes'); const [version,setVersion]=useState('All versions'); const [sort,setSort]=useState('popular');
+  const [edition,setEdition]=useState('All editions'); const [region,setRegion]=useState('All regions');
   const versions=useMemo(()=>Array.from(new Set(servers.map(s=>s.version))).sort((a,b)=>b.localeCompare(a)),[servers]);
   const modes=useMemo(()=>Array.from(new Set(servers.flatMap(s=>s.modes))).sort(),[servers]);
-  const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return servers.filter(s=>(!q||[s.name,s.description,s.tagline,s.ip,...s.modes].join(' ').toLowerCase().includes(q))&&(mode==='All modes'||s.modes.includes(mode))&&(version==='All versions'||s.version===version)).sort((a,b)=>sort==='popular'?b.votes-a.votes:sort==='online'?b.online-a.online:a.name.localeCompare(b.name));},[servers,query,mode,version,sort]);
-  const clear=()=>{setQuery('');setMode('All modes');setVersion('All versions');setSort('popular');};
+  const editions=useMemo(()=>Array.from(new Set(servers.map(s=>s.edition))).sort(),[servers]);
+  const regions=useMemo(()=>Array.from(new Set(servers.map(s=>s.region))).sort(),[servers]);
+  const filtered=useMemo(()=>servers.filter(server=>matchesDirectoryFilters(server,{query,mode,version,edition,region})).sort((a,b)=>sort==='popular'?b.votes-a.votes:sort==='online'?b.online-a.online:a.name.localeCompare(b.name)),[servers,query,mode,version,edition,region,sort]);
+  const clear=()=>{setQuery('');setMode('All modes');setVersion('All versions');setEdition('All editions');setRegion('All regions');setSort('popular');};
   return <main className="shell min-h-[65vh] pt-10">
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#a77532]">SERVER DIRECTORY</p><h1 className="serif m-0 text-4xl text-[#343434] sm:text-5xl">Browse Minecraft servers.</h1><p className="mb-0 mt-3 text-[#68776e]">Search by server name, game mode, or Minecraft version.</p></div><span className="result-count mono rounded-full border border-[#d9d7cc] bg-[#f1efe6] px-3 py-2 text-xs text-[#5b5b5b]" data-testid="text-server-count">{filtered.length} {filtered.length===1?'server':'servers'} to explore</span></div>
     <div className="surface-card filter-panel mb-7 rounded-2xl border border-[#d9d7cc] bg-[#f3f1e8] p-4 sm:p-5">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-[minmax(220px,1.5fr)_1fr_1fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-[minmax(220px,1.5fr)_repeat(5,minmax(0,1fr))]">
         <label className="filter-label" htmlFor="server-search">Search listings<div className="relative mt-1.5"><Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#657369]"/><input id="server-search" className="field search-field" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, game mode, or address" data-testid="input-server-search"/></div></label>
         <label className="filter-label" htmlFor="server-mode">Game mode<select id="server-mode" className="field mt-1.5" value={mode} onChange={e=>setMode(e.target.value)} aria-label="Filter by game mode" data-testid="select-mode"><option>All modes</option>{modes.map(m=><option key={m}>{m}</option>)}</select></label>
         <label className="filter-label" htmlFor="server-version">Minecraft version<select id="server-version" className="field mt-1.5" value={version} onChange={e=>setVersion(e.target.value)} aria-label="Filter by Minecraft version" data-testid="select-version"><option>All versions</option>{versions.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label className="filter-label" htmlFor="server-edition">Edition<select id="server-edition" className="field mt-1.5" value={edition} onChange={e=>setEdition(e.target.value)} aria-label="Filter by edition" data-testid="select-edition"><option>All editions</option>{editions.map(value=><option key={value}>{value}</option>)}</select></label>
+        <label className="filter-label" htmlFor="server-region">Region<select id="server-region" className="field mt-1.5" value={region} onChange={e=>setRegion(e.target.value)} aria-label="Filter by region" data-testid="select-region"><option>All regions</option>{regions.map(value=><option key={value}>{value}</option>)}</select></label>
         <label className="filter-label" htmlFor="server-sort">Sort by<select id="server-sort" className="field mt-1.5" value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort servers" data-testid="select-sort"><option value="popular">Most voted</option><option value="online">Most players</option><option value="name">Name A–Z</option></select></label>
       </div>
-      {(query||mode!=='All modes'||version!=='All versions')&&<button onClick={clear} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#617267] hover:text-[#a77532]" data-testid="button-clear-filters"><X size={13}/> Clear filters</button>}
+      {(query||mode!=='All modes'||version!=='All versions'||edition!=='All editions'||region!=='All regions'||sort!=='popular')&&<button onClick={clear} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#617267] hover:text-[#a77532]" data-testid="button-clear-filters"><X size={13}/> Clear filters</button>}
     </div>
     {loading || error ? <DirectoryMessage loading={loading} error={error} onRetry={reload}/> : filtered.length ? <div className="server-grid grid gap-5 pb-8 md:grid-cols-2 lg:grid-cols-3">{filtered.map(server=><ServerCard key={server.id} server={server} onVote={vote} onStatus={onStatus}/>)}</div>:
       <div className="mb-10 rounded-2xl border border-dashed border-[#c8cfc2] bg-[#f3f1e8] px-6 py-16 text-center" data-testid="empty-servers"><span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#e1e9dc] text-[#666666]"><Search size={20}/></span><h2 className="serif mb-2 text-2xl text-[#343434]">No servers match your search.</h2>{servers.length===0 ? <><p className="mx-auto mb-5 max-w-sm text-sm text-[#6c7a70]">No server has been approved for the shared directory yet.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Submit a server <ArrowRight size={15}/></Link></> : <><p className="mx-auto mb-5 max-w-sm text-sm text-[#6c7a70]">Try a different search or remove one of the filters.</p><button onClick={clear} className="btn-primary rounded-lg px-4 py-2.5 text-sm font-bold" data-testid="button-reset-search">Reset search</button></>}</div>}
@@ -326,6 +353,7 @@ function ProfilePage() {
 function ProfileContent({server,onVote,onStatus}:{server:ServerRecord;onVote:(id:string)=>Promise<string>;onStatus:(id:string,status:ServerStatus)=>void}) {
   const [copied,setCopied]=useState(false); const [voteMessage,setVoteMessage]=useState('');
   const {status,ref}=useLiveStatus(server,onStatus,true);
+  const discordUrl = normalizeDiscordInviteUrl(server.discord);
   const copy=async()=>{try{await navigator.clipboard.writeText(server.ip);setCopied(true);window.setTimeout(()=>setCopied(false),1800);}catch{setCopied(false);}};
   return <main ref={ref} className="shell min-h-[60vh] pt-7">
     <div className="mb-5 flex items-center gap-2 text-sm text-[#56645b]"><Link href="/servers" className="text-[#646464] no-underline hover:underline" data-testid="link-breadcrumb-directory">Servers</Link><ChevronRight size={14}/><span>{server.name}</span></div>
@@ -336,7 +364,7 @@ function ProfileContent({server,onVote,onStatus}:{server:ServerRecord;onVote:(id
         <div className="mb-4 flex items-center justify-between"><span className="mono text-[11px] uppercase tracking-[.13em] text-[#6c7a70]">SERVER INFORMATION</span><span className={`rounded-full bg-[#e0ebdc] px-2.5 py-1 text-[10px] font-bold text-[#575757] status-${status.state}`}>{status.state === 'online' ? 'LIVE STATUS' : status.state === 'offline' ? 'OFFLINE' : status.state === 'checking' ? 'CHECKING' : 'STATUS UNKNOWN'}</span></div>
          <div className="address-box surface-card mb-4 rounded-xl border border-[#d9d7cc] bg-[#fbfaf5] p-4"><div className="mb-2 flex items-center justify-between text-xs text-[#56645b]"><span>Address</span><Copy size={14}/></div><p className="mono mb-3 break-all text-sm text-[#373737]" data-testid="text-server-ip">{server.ip}</p><button onClick={copy} className="btn-quiet flex min-h-9 w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-bold" data-testid="button-copy-server-ip">{copied?<><Check size={15}/> Copied</>:<><Copy size={15}/> Copy server address</>}</button></div>
          <div className="grid grid-cols-2 gap-3"><div className="detail-stat rounded-xl bg-[#e5ebdf] p-3"><span className="mb-1 block text-[11px] text-[#5b6b61]">Player count</span><span className="inline-flex items-center gap-1.5 font-bold text-[#474747]"><i className="h-2 w-2 rounded-full bg-[#888888]"/>{status.state === 'online' ? status.online : '—'} <span className="font-normal text-[#5f6b62]">/ {status.state === 'online' ? status.max : '—'}</span></span><span className="mt-1 block text-[10px] text-[#56645b]">{status.state === 'online' && status.version ? status.version : statusLabel(status)}</span></div><div className="detail-stat rounded-xl bg-[#f0e6d2] p-3"><span className="mb-1 block text-[11px] text-[#6f624a]">Votes</span><span className="font-bold text-[#966a2c]" data-testid="text-votes">{server.votes.toLocaleString()}</span><button onClick={async()=>setVoteMessage(await onVote(server.id))} className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#83591f] hover:underline" data-testid="button-vote-server"><Vote size={13}/> Vote for this server</button>{voteMessage&&<span className="vote-result" role="status">{voteMessage}</span>}</div></div>
-        <a href={server.discord} target="_blank" rel="noreferrer" className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-[#424242] px-4 py-3 text-sm font-bold text-[#f8f3e5] no-underline transition hover:bg-[#333333]" data-testid="link-server-discord">Visit community Discord <ArrowRight size={15}/></a>
+        {discordUrl && <a href={discordUrl} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-[#424242] px-4 py-3 text-sm font-bold text-[#f8f3e5] no-underline transition hover:bg-[#333333]" data-testid="link-server-discord">Visit community Discord <ArrowRight size={15}/></a>}
         <p className="mb-0 mt-3 text-center text-[10px] leading-4 text-[#56645b]">Live player data is refreshed on demand. Votes are limited to one per account.</p>
       </aside>
     </div>
@@ -361,11 +389,8 @@ function SubmitContent({onSubmit}:{onSubmit:(entry:Omit<ServerSubmission,'owner_
     if(!modes.length||modes.length>8||modes.some(mode=>mode.length>30)){setError('Enter up to eight game modes, separated with commas.');return;}
     let parsedAddress;
     try{parsedAddress=parseServerAddress(values.ip,values.edition);}catch(reason){setError(reason instanceof Error?reason.message:'Enter a valid server address.');return;}
-    let discordUrl:string|null=null;
-    if(discord){
-      try{const parsed=new URL(discord);const valid=parsed.protocol==='https:'&&((parsed.hostname==='discord.gg'&&parsed.pathname.length>1)||(parsed.hostname==='discord.com'&&parsed.pathname.startsWith('/invite/')));if(!valid)throw new Error();discordUrl=parsed.toString();}
-      catch{setError('Use a valid invite link from discord.gg or discord.com/invite.');return;}
-    }
+    const discordUrl = normalizeDiscordInviteUrl(discord);
+    if(discord && !discordUrl){setError('Use a valid invite link from discord.gg or discord.com/invite.');return;}
     if(!session){openSignIn();return;}
     try{
       await onSubmit({name,tagline,description,address:parsedAddress.address,port:parsedAddress.port,edition:values.edition,version:values.version,region:values.region,game_modes:modes,discord_url:discordUrl});
@@ -386,7 +411,7 @@ function SubmitContent({onSubmit}:{onSubmit:(entry:Omit<ServerSubmission,'owner_
             <label className="text-sm font-semibold sm:col-span-2">About your server <span>*</span><textarea required minLength={30} maxLength={700} rows={5} className="field mt-1.5 resize-y" value={values.description} onChange={e=>update('description',e.target.value)} placeholder="Describe the game modes, features, rules, and community." data-testid="input-server-description"/><span className="mt-1 block text-right text-[11px] font-normal">{values.description.length}/700</span></label>
             <label className="text-sm font-semibold sm:col-span-2">Minecraft server address <span>*</span><input required className="field mono mt-1.5" value={values.ip} onChange={e=>update('ip',e.target.value)} placeholder={values.edition==='Bedrock'?'play.yourserver.net:19132':'play.yourserver.net'} data-testid="input-server-ip"/><span className="mt-1 block text-[11px] font-normal">Use a public hostname or IP address. Add a port only when it differs from the default.</span></label>
             <label className="text-sm font-semibold">Edition <span>*</span><select required className="field mt-1.5" value={values.edition} onChange={e=>{const edition=e.target.value as 'Java'|'Bedrock';setValues(v=>({...v,edition,version:edition==='Java'?'26.3':'1.21.4'}));}} data-testid="select-server-edition"><option>Java</option><option>Bedrock</option></select></label>
-            <label className="text-sm font-semibold">Minecraft version <span>*</span><select required className="field mt-1.5" value={values.version} onChange={e=>update('version',e.target.value)} data-testid="select-server-version">{values.edition==='Java'?['26.3','26.2','26.1','1.21.11','1.21.10','1.21.4']:['1.21.4','1.21.1','1.20.80','1.20.70','1.20.6'].map(v=><option key={v}>{v}</option>)}</select></label>
+            <label className="text-sm font-semibold">Minecraft version <span>*</span><select required className="field mt-1.5" value={values.version} onChange={e=>update('version',e.target.value)} data-testid="select-server-version">{getVersionOptions(values.edition).map(version=><option key={version} value={version}>{version}</option>)}</select></label>
             <label className="text-sm font-semibold">Region <span>*</span><select required className="field mt-1.5" value={values.region} onChange={e=>update('region',e.target.value)} data-testid="select-server-region">{['Europe','North America','Oceania','Asia','South America','Africa'].map(r=><option key={r}>{r}</option>)}</select></label>
             <label className="text-sm font-semibold sm:col-span-2">Game modes <span>*</span><input required className="field mt-1.5" value={values.modes} onChange={e=>update('modes',e.target.value)} placeholder="Survival, Creative (separate with commas)" data-testid="input-server-modes"/></label>
             <label className="text-sm font-semibold sm:col-span-2">Discord invite link<input className="field mt-1.5" value={values.discord} onChange={e=>update('discord',e.target.value)} placeholder="https://discord.gg/your-invite" data-testid="input-server-discord"/></label>

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter @workspace/minecraft-server-discovery run dev",
     "typecheck": "pnpm --filter @workspace/minecraft-server-discovery run typecheck",
-    "build": "pnpm --filter @workspace/minecraft-server-discovery run build"
+    "build": "pnpm --filter @workspace/minecraft-server-discovery run build",
+    "test": "pnpm --filter @workspace/minecraft-server-discovery run test"
   }
 }
