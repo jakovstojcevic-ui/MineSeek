@@ -3,6 +3,7 @@ import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } f
 import { ArrowRight, Check, ChevronRight, Copy, Search, ShieldCheck, Vote, X } from 'lucide-react';
 import type { ServerRecord, ServerStatus } from './servers';
 import { getLiveStatusCacheKey, getVersionOptions, matchesDirectoryFilters, normalizeDiscordInviteUrl } from './server-features.js';
+import { Turnstile } from './components/Turnstile';
 import { backendConfigured, listenToAuthSession, loadPublishedServers, parseServerAddress, requestMagicLink, restoreAuthSession, signOut, submitServerListing, voteForServer, type AuthSession, type DirectoryRow, type ServerSubmission } from './lib/supabase';
 
 type PixelMaterial = 'grass' | 'diamond' | 'obsidian' | 'stone' | 'end-frame';
@@ -60,13 +61,19 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setError(''); setMessage(''); setSending(true);
+    event.preventDefault(); setError(''); setMessage('');
+    if (!captchaToken) { setError('Complete the human verification first.'); return; }
+    setSending(true);
     try {
-      await requestMagicLink(email, window.location.origin + window.location.pathname);
+      await requestMagicLink(email, window.location.origin + window.location.pathname, captchaToken);
       setMessage('Check your email for the one-time sign-in link, then return to MineSeek.');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The sign-in link could not be sent.');
+      setCaptchaToken('');
+      setCaptchaReset(value => value + 1);
     } finally { setSending(false); }
   };
   return <div className="auth-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
@@ -78,7 +85,8 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
       <form onSubmit={submit}>
         <label htmlFor="auth-email">Email address</label>
         <input id="auth-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/>
-        <button type="submit" disabled={sending}>{sending ? 'Sending link…' : 'Email me a sign-in link'} <ArrowRight size={16}/></button>
+        <Turnstile onToken={setCaptchaToken} resetKey={captchaReset}/>
+        <button type="submit" disabled={sending || !captchaToken}>{sending ? 'Sending link…' : 'Email me a sign-in link'} <ArrowRight size={16}/></button>
       </form>
       {message && <p className="auth-dialog-message" role="status">{message}</p>}
       {error && <p className="auth-dialog-error" role="alert">{error}</p>}
