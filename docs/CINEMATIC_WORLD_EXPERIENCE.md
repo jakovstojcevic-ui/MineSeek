@@ -108,3 +108,30 @@ These are research leads, not approved production assets:
 - **Minecraft Usage Guidelines**: Mojang permits creators to make and share their own gameplay videos and screenshots under its stated conditions. This does not grant permission to reuse another creator's footage. Source: https://www.minecraft.net/en-us/usage-guidelines
 
 Preferred next asset route: test the LostInMC world as a candidate environment, then record an original MineSeek camera path if the creator's terms and capture quality fit the project. If commercial use is planned later, get explicit confirmation first.
+
+## Selected Minecraft build candidate — Relicht Castle
+
+- Source: https://www.planetminecraft.com/project/vanilla-relicht-castle-no-interior/
+- Creator: Baitman777; the page also credits the Team of Legends of Esper.
+- Asset type: WorldEdit schematic, not a complete world save.
+- Visual fit: a very large vanilla medieval/fantasy castle exterior, suitable as the exterior landmark for the camera approach and courtyard.
+- Interior limitation: the published version has no interior. The courtyard-to-hall-to-underground transition must be built separately in an original MineSeek world, then the schematic placed into that same world.
+- Creator permission: a comment by Baitman777 explicitly allows use in a commercial project, but says the schematic itself must not be sold. The creator asks to be credited as the originator.
+- Required attribution: "Relicht Castle by Baitman777" with the original page URL above. Do not rehost or sell the schematic.
+- Download status (2026-12-22): Planet Minecraft's official download page was reached, but returned "Download Unavailable" because the file had been downloaded multiple times recently. Do not bypass this limit. No schematic has been added to the repository yet.
+
+### Secondary candidate — Medieval Castle and Village (LostInMC)
+
+- Source: https://www.patreon.com/LostInMC/posts/medieval-castle-128063245
+- Free Java world download with a hilltop castle, transformed village, detailed interiors and extra props.
+- Creator permits use of the world/buildings in public projects with credit.
+- Commercial website use is not explicitly settled by the post; do not use it in a monetized/commercial release without written confirmation.
+
+### Additional candidate — 5+ Epic Medieval Build (LionCheater)
+
+- Source: https://www.planetminecraft.com/project/minecraft-5-epic-medieval-build/
+- Creator explicitly says the downloadable map may be used commercially.
+- Contains five medieval buildings rather than one connected castle environment.
+- Its download page was also temporarily rate-limited during research.
+
+**Implementation decision:** Relicht Castle is the preferred exterior landmark. Build the courtyard, interior hall and underground discovery hall as original MineSeek construction in the same world, then record a fresh camera capture. Do not copy or rehost third-party creator videos or screenshots.
