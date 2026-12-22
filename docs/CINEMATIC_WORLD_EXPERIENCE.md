@@ -27,7 +27,7 @@ Visual target:
 ## Motion and interaction
 
 - Scroll is the primary camera control. Use a scroll timeline with a small number of carefully art-directed scene beats.
-- Prefer a real, high-quality Minecraft video capture for the main movement, with a poster frame and fallback image.
+- The preferred final asset is a real, high-quality Minecraft capture. A single high-resolution still can also work if it has enough depth for restrained parallax and ambient animation; do not imply that a flat still creates true 3D camera travel.
 - Add lightweight parallax layers only where they improve depth; do not fake a 3D world from a pile of unrelated images.
 - Ambient loops (clouds, water, leaves, particles, mobs) should be subtle and must not distract from server discovery.
 - Optional pointer-driven camera yaw is a later enhancement, capped to a small angle and disabled on touch devices / reduced-motion settings. It must not compete with scroll.
@@ -48,7 +48,7 @@ Recommended first implementation:
 
 ## Authentic asset requirements
 
-Do not use AI-generated Minecraft imagery. Do not hotlink arbitrary search-engine image results.
+Do not hotlink arbitrary search-engine image results. Final world imagery should be authentic Minecraft capture or artwork explicitly approved for MineSeek; AI-generated concept art may be used for exploration only, not presented as authentic in-game footage.
 
 Required source assets:
 - One wide, high-resolution castle establishing shot (hero poster).
@@ -68,9 +68,13 @@ For every asset, record the creator/source, permission or license, and any attri
 - Run `pnpm typecheck` and `pnpm build` from the repository root.
 - Do not deploy manually; review through a feature branch / pull request.
 
+## Current prototype status
+
+The first implementation pass adds a scroll-driven scene scaffold with a castle approach, courtyard, interior hall, and underground chapter. Ambient clouds, water glints, fog, dust, and firefly-like light are CSS placeholders to prove the motion choreography. They are not final Minecraft art and should be replaced or layered over approved world imagery before launch. The discovery panel is positioned inside the scrolling scene; existing server records, voting, and status behavior are reused rather than fabricated.
+
 ## First implementation sequence
 
-1. Build the full-bleed hero and scroll narrative shell with accessible fallbacks.
+1. Refine the full-bleed hero and scroll narrative shell with accessible fallbacks.
 2. Integrate approved real Minecraft capture assets.
 3. Add scroll-synchronized camera movement and seamless scene transitions.
 4. Place the existing server discovery interface into the underground discovery section.
