@@ -267,23 +267,6 @@ function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: 
             <div className="cave-stalactites"><i/><i/><i/><i/><i/></div>
             <div className="world-vignette"/>
           </section>
-        </motion.div>
-
-        <motion.div className="world-intro" style={{ opacity: introOpacity, y: introY }}>
-          <div className="world-intro-copy">
-            <p className="mono world-eyebrow">MINESEEK <span/> THE MINECRAFT SERVER ATLAS</p>
-            <h1>Find your next<br/><em>world to call home.</em></h1>
-            <p className="world-intro-description">A better way to discover the Minecraft communities worth joining.</p>
-            <Link href="/servers" className="world-cta" data-testid="button-explore-servers">Explore servers <ArrowRight size={17}/></Link>
-          </div>
-          <div className="world-scroll-hint"><span className="world-scroll-line"/>SCROLL TO EXPLORE</div>
-        </motion.div>
-
-        <div className="world-top-shade"/>
-        <div className="world-bottom-shade"/>
-        <div className="world-grain"/>
-        <div className="world-chapter-label">01 <span>THE KEEP</span></div>
-
         <section className="world-discovery" aria-labelledby="world-discovery-title">
           <div className="world-discovery-heading">
             <p className="mono world-eyebrow">BEYOND THE GATE / SERVER DISCOVERY</p>
@@ -312,6 +295,24 @@ function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: 
           <p className="mono">THE WORLD IS BIGGER TOGETHER</p>
           <Link href="/submit">Bring your server to MineSeek <ArrowRight size={15}/></Link>
         </div>
+        </motion.div>
+
+        <motion.div className="world-intro" style={{ opacity: introOpacity, y: introY }}>
+          <div className="world-intro-copy">
+            <p className="mono world-eyebrow">MINESEEK <span/> THE MINECRAFT SERVER ATLAS</p>
+            <h1>Find your next<br/><em>world to call home.</em></h1>
+            <p className="world-intro-description">A better way to discover the Minecraft communities worth joining.</p>
+            <Link href="/servers" className="world-cta" data-testid="button-explore-servers">Explore servers <ArrowRight size={17}/></Link>
+          </div>
+          <div className="world-scroll-hint"><span className="world-scroll-line"/>SCROLL TO EXPLORE</div>
+        </motion.div>
+
+        <div className="world-top-shade"/>
+        <div className="world-bottom-shade"/>
+        <div className="world-grain"/>
+        <div className="world-chapter-label">01 <span>THE KEEP</span></div>
+
+
       </div>
     </div>
     <section className="world-afterword">
