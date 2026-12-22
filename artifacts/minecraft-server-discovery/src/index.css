@@ -2058,5 +2058,7 @@ footer .brand-mark { border-color:rgba(220,242,219,.22)!important; }
 }
 @media (prefers-reduced-motion:reduce) {
   .world-cloud,.world-fireflies,.courtyard-water i,.courtyard-fog,.hall-dust,.cave-pool,.world-scroll-line { animation:none!important; }
+  .world-journey { height:auto; }
+  .world-sticky { position:relative; height:400vh; min-height:0; }
   .world-camera { will-change:auto; }
 }
