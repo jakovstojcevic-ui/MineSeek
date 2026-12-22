@@ -9,12 +9,21 @@ This folder is reserved for original, approved Minecraft captures used by the ci
 
 The app reads these paths through Vite environment variables. Keep the actual large video out of Git if it would make the repository or deployment unnecessarily heavy; use the project's approved media hosting and configure the public URL there instead.
 
-
 ## Selected build candidate
 
-The current exterior candidate is **Relicht Castle by Baitman777**: https://www.planetminecraft.com/project/vanilla-relicht-castle-no-interior/. A comment by the creator explicitly allows use in a commercial project, but prohibits selling the schematic and asks for attribution. It is a schematic, not a complete world, and has no interior. Build the courtyard/interior/underground hall separately in an original world. The official download was temporarily rate-limited during research on 2026-12-22, so no file has been added to this repository yet.
+The strongest newly researched candidate is **SIPOVER CASTLE TOWN by Qu1nten**: https://www.planetminecraft.com/project/sipover-castle-town-download/
 
-Required credit: `Relicht Castle by Baitman777` plus the original page URL.
+The creator describes it as a complete world containing a large medieval town, castle, interiors, and paths. The published terms allow use in your own creations and commercial use (including Marketplace/commissions) when mixed with your own artwork. They prohibit redistributing the original files/assets and require that the result be appropriately transformed; a project consisting only of the creator's assets is not permitted. This makes it a promising base for a genuinely transformed MineSeek environment, not a map to re-upload unchanged.
+
+The official download link was opened from the Planet Minecraft page, but the download could not be retrieved in this session. No world file has been downloaded or added to this repository. Before production use, retain a copy of the creator's terms and confirm whether a website camera capture with a MineSeek UI overlay meets their transformation condition. The page says credit is not required for use in own creations, but we should still include a voluntary credit.
+
+Suggested credit: `Castle town build by Qu1nten` with the original page URL.
+
+## Previous candidate — Relicht Castle
+
+**Relicht Castle by Baitman777**: https://www.planetminecraft.com/project/vanilla-relicht-castle-no-interior/. The creator's comment explicitly allows use in a commercial project, prohibits selling the schematic itself, and asks for attribution. It is a WorldEdit schematic, not a complete world, and has no interior. The official download was temporarily unavailable/rate-limited during research on 2026-12-22, so no file has been added.
+
+Required credit: `Relicht Castle by Baitman777` plus the original source page URL.
 
 ## Capture direction
 
