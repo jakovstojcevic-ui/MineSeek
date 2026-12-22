@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
 import { ArrowRight, Check, ChevronRight, Copy, Search, ShieldCheck, Vote, X } from 'lucide-react';
 import type { ServerRecord, ServerStatus } from './servers';
@@ -88,7 +89,7 @@ function AppShell() {
   const [location] = useLocation();
   const { session, openSignIn, signOutUser } = useAuth();
   return <div className="min-h-[100dvh]">
-    <header className="topbar sticky top-0 z-40">
+    <header className={`topbar ${location === '/' ? 'topbar-cinematic' : 'sticky top-0 z-40'}`}>
       <div className="shell flex h-[72px] items-center justify-between gap-5">
         <Link href="/" className="flex items-center gap-3 no-underline" data-testid="link-home">
           <span className="brand-mark"><TorchIcon className="brand-torch-image"/></span>
@@ -186,39 +187,141 @@ function DirectoryMessage({ loading, error, onRetry }: { loading: boolean; error
   return <div className="directory-error" role="alert"><p>{error}</p><button className="btn-quiet" onClick={onRetry}>Try again</button></div>;
 }
 function HomePage() {
-  return <AppDataBridge>{({servers,vote,loading,error,reload,updateStatus})=><main>
-    <section className="hero">
-      <div className="shell relative grid min-h-[470px] items-center py-16 md:grid-cols-[1fr_.85fr]">
-        <div className="relative z-10 max-w-[590px] fade-in">
-          <p className="hero-kicker mono mb-4 text-[11px] uppercase tracking-[.2em]">MINESEEK / SERVER DIRECTORY</p><h1 className="hero-title mb-5 text-[clamp(2.8rem,6vw,4.9rem)] leading-[.97] tracking-[-.045em]">Find your next Minecraft server.</h1>
-          <p className="mb-8 max-w-[470px] text-[17px] leading-7 text-[#bdbdbd]">Search by game mode, version, and region. Compare listings before you join.</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/servers" className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold no-underline" data-testid="button-explore-servers">Browse servers <ArrowRight size={17}/></Link>
-            <Link href="/submit" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 font-semibold text-white no-underline transition hover:bg-white/10" data-testid="link-featured">Submit a server <ChevronRight size={17}/></Link>
-          </div>
+  return <AppDataBridge>{({ servers, vote, loading, error, reload, updateStatus }) =>
+    <CinematicHome servers={servers} vote={vote} loading={loading} error={error} reload={reload} updateStatus={updateStatus}/>
+  }</AppDataBridge>;
+}
 
-        </div>
-        <div className="hero-visual relative min-h-[380px] w-full md:min-h-[440px]" role="img" aria-label="Pixel-art campsite in a poplar forest">
-          <img src="/blocks/wilderness-camp.png" alt="" className="hero-wilderness-art" />
-          <PixelBlock material="grass" className="hero-cube hero-cube-grass"/>
-          <PixelBlock material="diamond" className="hero-cube hero-cube-diamond"/>
-          <PixelBlock material="stone" className="hero-cube hero-cube-stone"/>
+type CinematicHomeProps = {
+  servers: ServerRecord[];
+  vote: (id: string) => Promise<string>;
+  loading: boolean;
+  error: string;
+  reload: () => void;
+  updateStatus: (id: string, status: ServerStatus) => void;
+};
+
+function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: CinematicHomeProps) {
+  const journeyRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: journeyRef,
+    offset: ['start start', 'end end'],
+  });
+  const cameraY = useTransform(scrollYProgress, [0, 1], ['0vh', '-300vh']);
+  const cameraScale = useTransform(scrollYProgress, [0, 1], [1, 1.035]);
+  const introOpacity = useTransform(scrollYProgress, [0, 0.08, 0.2], [1, 1, 0]);
+  const introY = useTransform(scrollYProgress, [0, 0.2], [0, -38]);
+
+  return <main className="cinematic-home">
+    <div className="world-journey" ref={journeyRef}>
+      <div className="world-sticky">
+        <motion.div className="world-camera" style={{ y: cameraY, scale: cameraScale }}>
+          <section className="world-segment world-castle" aria-label="Castle approach">
+            <div className="world-sky"/>
+            <div className="world-sun-glow"/>
+            <div className="world-cloud world-cloud-one"/>
+            <div className="world-cloud world-cloud-two"/>
+            <div className="world-mountain world-mountain-back"/>
+            <div className="world-mountain world-mountain-front"/>
+            <div className="castle-silhouette" aria-hidden="true">
+              <div className="castle-wing castle-wing-left"><i/><i/><i/></div>
+              <div className="castle-wing castle-wing-right"><i/><i/><i/></div>
+              <div className="castle-main"><i/><i/><i/><i/></div>
+              <div className="castle-tower castle-tower-left"><b/><b/></div>
+              <div className="castle-tower castle-tower-right"><b/><b/></div>
+              <div className="castle-keep"><i/><i/><i/></div>
+              <div className="castle-gate"><span/></div>
+            </div>
+            <div className="castle-foreground"/>
+            <div className="world-fireflies world-fireflies-high"/>
+            <div className="world-vignette"/>
+          </section>
+
+          <section className="world-segment world-courtyard" aria-label="Castle courtyard">
+            <div className="courtyard-sky"/>
+            <div className="courtyard-wall"/>
+            <div className="courtyard-tower"/>
+            <div className="pine pine-one"/><div className="pine pine-two"/><div className="pine pine-three"/>
+            <div className="courtyard-path"/>
+            <div className="courtyard-water"><i/><i/><i/></div>
+            <div className="courtyard-lantern lantern-one"/><div className="courtyard-lantern lantern-two"/>
+            <div className="courtyard-fog"/>
+            <div className="world-vignette"/>
+          </section>
+
+          <section className="world-segment world-hall" aria-label="Castle interior">
+            <div className="hall-stone-wall"/>
+            <div className="hall-arch hall-arch-left"/><div className="hall-arch hall-arch-right"/>
+            <div className="hall-window"><i/><i/><i/></div>
+            <div className="hall-floor"/>
+            <div className="hall-light hall-light-one"/><div className="hall-light hall-light-two"/>
+            <div className="hall-dust"/>
+            <div className="world-vignette"/>
+          </section>
+
+          <section className="world-segment world-depths" aria-label="Underground discovery hall">
+            <div className="cave-ceiling"/>
+            <div className="cave-rock cave-rock-left"/><div className="cave-rock cave-rock-right"/>
+            <div className="cave-pool"/>
+            <div className="cave-glow cave-glow-one"/><div className="cave-glow cave-glow-two"/>
+            <div className="cave-stalactites"><i/><i/><i/><i/><i/></div>
+            <div className="world-vignette"/>
+          </section>
+        </motion.div>
+
+        <motion.div className="world-intro" style={{ opacity: introOpacity, y: introY }}>
+          <div className="world-intro-copy">
+            <p className="mono world-eyebrow">MINESEEK <span/> THE MINECRAFT SERVER ATLAS</p>
+            <h1>Find your next<br/><em>world to call home.</em></h1>
+            <p className="world-intro-description">A better way to discover the Minecraft communities worth joining.</p>
+            <Link href="/servers" className="world-cta" data-testid="button-explore-servers">Explore servers <ArrowRight size={17}/></Link>
+          </div>
+          <div className="world-scroll-hint"><span className="world-scroll-line"/>SCROLL TO EXPLORE</div>
+        </motion.div>
+
+        <div className="world-top-shade"/>
+        <div className="world-bottom-shade"/>
+        <div className="world-grain"/>
+        <div className="world-chapter-label">01 <span>THE KEEP</span></div>
+
+        <section className="world-discovery" aria-labelledby="world-discovery-title">
+          <div className="world-discovery-heading">
+            <p className="mono world-eyebrow">BEYOND THE GATE / SERVER DISCOVERY</p>
+            <h2 id="world-discovery-title">Find your people.</h2>
+            <p>Explore communities built around the way you love to play.</p>
+          </div>
+          <div className="world-discovery-toolbar">
+            <span className="world-live-indicator"><i/> COMMUNITY WORLDS</span>
+            <Link href="/servers" className="world-all-servers">Browse all servers <ArrowRight size={15}/></Link>
+          </div>
+          <DirectoryMessage loading={loading} error={error} onRetry={reload}/>
+          {!loading && !error && (servers.length > 0
+            ? <div className="world-server-grid">{servers.slice(0, 3).map(server =>
+                <ServerCard key={server.id} server={server} onVote={vote} onStatus={updateStatus}/>
+              )}</div>
+            : <div className="world-empty">
+                <p className="mono">THE HALL IS QUIET</p>
+                <h3>Your next server starts here.</h3>
+                <p>There are no published listings yet. Be one of the first to add a community.</p>
+                <Link href="/submit" className="world-cta world-cta-small">Submit a server <ArrowRight size={15}/></Link>
+              </div>
+          )}
+        </section>
+
+        <div className="world-end-note">
+          <p className="mono">THE WORLD IS BIGGER TOGETHER</p>
+          <Link href="/submit">Bring your server to MineSeek <ArrowRight size={15}/></Link>
         </div>
       </div>
-    </section>
-    
-    <section id="featured" className="shell section-block">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="mono mb-2 text-[11px] uppercase tracking-[.18em] text-[#999]">SERVER DIRECTORY</p><h2 className="m-0 text-4xl text-white">Recently listed servers</h2></div><Link href="/servers" className="inline-flex items-center gap-2 text-sm font-bold text-[#4f4f4f] no-underline hover:underline" data-testid="link-all-worlds">Browse all servers <ArrowRight size={16}/></Link></div>
-      <DirectoryMessage loading={loading} error={error} onRetry={reload}/>
-      {!loading && !error && (servers.length>0 ? <div className="server-grid editorial-grid grid gap-5 md:grid-cols-3">{servers.slice(0,3).map(server=><ServerCard key={server.id} server={server} onVote={vote} onStatus={updateStatus}/>)}</div> : <div className="empty-world-panel"><div className="empty-world-blocks" aria-hidden="true"><img src="/blocks/wilderness-camp.png" alt="" className="empty-world-art" /></div><div><h3>No servers listed yet.</h3><p>Published server listings will appear here for everyone to browse.</p><Link href="/submit" className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold no-underline">Create a listing <ArrowRight size={15}/></Link></div></div>)}
-    </section>
-    <section className="shell section-block">
-      <div className="relative overflow-hidden rounded-2xl bg-[#383838] px-6 py-9 text-[#f4efdf] sm:px-10 sm:py-11">
-        <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#d3a457]/20"/><div className="absolute -right-3 -top-11 h-44 w-44 rounded-full border border-[#d3a457]/20"/>
-        <div className="relative max-w-[650px]"><p className="mono mb-3 text-[11px] uppercase tracking-[.18em] text-[#e8bd6d]">RUN A MINECRAFT SERVER?</p><h2 className="serif mb-3 text-3xl sm:text-4xl">Put your server on the list.</h2><p className="mb-6 max-w-lg text-[#d1ddd3]">Give players the details they need to decide if your server is right for them. Creating a listing is free.</p><Link href="/submit" className="inline-flex items-center gap-2 rounded-lg bg-[#f0d28f] px-4 py-3 font-bold text-[#343434] no-underline hover:bg-[#f5dda4]" data-testid="button-list-server">Submit a server <ArrowRight size={16}/></Link></div>
+    </div>
+    <section className="world-afterword">
+      <div className="shell">
+        <p className="mono">KEEP EXPLORING</p>
+        <h2>There is a world for every kind of player.</h2>
+        <Link href="/servers" className="world-afterword-link">Open the full directory <ArrowRight size={16}/></Link>
       </div>
     </section>
-  </main>}</AppDataBridge>;
+  </main>;
 }
 
 type StatusHookResult = { status: ServerStatus; ref: React.RefObject<HTMLElement | null> };
