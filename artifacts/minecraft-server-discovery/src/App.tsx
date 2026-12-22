@@ -122,6 +122,7 @@ function AppShell() {
             <Link href="/submit" className="footer-link" data-testid="link-footer-submit">Submit a server</Link>
           </nav>
           <span className="mono text-xs">MINESEEK</span>
+          <p className="minecraft-disclaimer">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
         </div>
       </div>
     </footer>
@@ -204,6 +205,8 @@ type CinematicHomeProps = {
 function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: CinematicHomeProps) {
   const journeyRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [, navigate] = useLocation();
+  const [discoveryQuery, setDiscoveryQuery] = useState('');
   const reduceMotion = useReducedMotion();
   const [videoReady, setVideoReady] = useState(false);
   const [posterReady, setPosterReady] = useState(false);
@@ -220,19 +223,33 @@ function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: 
   const introOpacity = useTransform(scrollYProgress, [0, 0.08, 0.2], [1, 1, 0]);
   const introY = useTransform(scrollYProgress, [0, 0.2], [0, -38]);
   const mediaReady = videoReady || posterReady;
+  const submitDiscoverySearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = discoveryQuery.trim();
+    navigate(query ? `/servers?q=${encodeURIComponent(query)}` : '/servers');
+  };
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !worldVideoSrc || reduceMotion) return;
-    const unsubscribe = scrollYProgress.on('change', progress => {
-      if (!videoReady || video.readyState < 2 || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    const seekToProgress = (progress: number) => {
+      if (document.visibilityState !== 'visible' || !videoReady || video.readyState < 2 || !Number.isFinite(video.duration) || video.duration <= 0) return;
       const nextTime = Math.min(1, Math.max(0, progress)) * video.duration;
       if (Math.abs(video.currentTime - nextTime) > 0.045) {
         video.pause();
         video.currentTime = nextTime;
       }
-    });
-    return unsubscribe;
+    };
+    const unsubscribe = scrollYProgress.on('change', seekToProgress);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') seekToProgress(scrollYProgress.get());
+      else video.pause();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      unsubscribe();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [scrollYProgress, worldVideoSrc, videoReady, reduceMotion]);
 
   return <main className={`cinematic-home ${mediaReady ? 'cinematic-home-media-ready' : ''}`}>
@@ -333,6 +350,11 @@ function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: 
           </div>
           <div className="world-discovery-toolbar">
             <span className="world-live-indicator"><i/> COMMUNITY WORLDS</span>
+            <form className="world-discovery-search" onSubmit={submitDiscoverySearch} role="search">
+              <Search size={16} aria-hidden="true"/>
+              <input aria-label="Search Minecraft servers" value={discoveryQuery} onChange={event => setDiscoveryQuery(event.target.value)} placeholder="Search servers or game modes" maxLength={80}/>
+              <button type="submit" aria-label="Search servers"><ArrowRight size={16}/></button>
+            </form>
             <Link href="/servers" className="world-all-servers">Browse all servers <ArrowRight size={15}/></Link>
           </div>
           <DirectoryMessage loading={loading} error={error} onRetry={reload}/>
@@ -462,7 +484,7 @@ function DirectoryPage() {
   return <AppDataBridge>{({servers,vote,loading,error,reload,updateStatus})=><DirectoryContent servers={servers} vote={vote} loading={loading} error={error} reload={reload} onStatus={updateStatus}/>}</AppDataBridge>;
 }
 function DirectoryContent({servers,vote,loading,error,reload,onStatus}:{servers:ServerRecord[];vote:(id:string)=>Promise<string>;loading:boolean;error:string;reload:()=>void;onStatus:(id:string,status:ServerStatus)=>void}) {
-  const [query,setQuery]=useState(''); const [mode,setMode]=useState('All modes'); const [version,setVersion]=useState('All versions'); const [sort,setSort]=useState('popular');
+  const [query,setQuery]=useState(()=>new URLSearchParams(window.location.search).get('q') ?? ''); const [mode,setMode]=useState('All modes'); const [version,setVersion]=useState('All versions'); const [sort,setSort]=useState('popular');
   const versions=useMemo(()=>Array.from(new Set(servers.map(s=>s.version))).sort((a,b)=>b.localeCompare(a)),[servers]);
   const modes=useMemo(()=>Array.from(new Set(servers.flatMap(s=>s.modes))).sort(),[servers]);
   const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return servers.filter(s=>(!q||[s.name,s.description,s.tagline,s.ip,...s.modes].join(' ').toLowerCase().includes(q))&&(mode==='All modes'||s.modes.includes(mode))&&(version==='All versions'||s.version===version)).sort((a,b)=>sort==='popular'?b.votes-a.votes:sort==='online'?b.online-a.online:a.name.localeCompare(b.name));},[servers,query,mode,version,sort]);
