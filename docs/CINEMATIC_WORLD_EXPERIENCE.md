@@ -58,6 +58,21 @@ Required source assets:
 
 For every asset, record the creator/source, permission or license, and any attribution requirement. Do not publish a third-party screenshot or video until its reuse rights are clear.
 
+## Cinematic media integration
+
+The homepage now supports an approved still image and an optional scroll-scrubbed Minecraft video without requiring a code change for each asset revision.
+
+Configure these Vite environment variables in the app environment:
+
+```bash
+VITE_MINESEEK_WORLD_POSTER=/media/mineseek-world-poster.webp
+VITE_MINESEEK_WORLD_VIDEO=/media/mineseek-world-scroll.mp4
+```
+
+Place the corresponding files in `artifacts/minecraft-server-discovery/public/media/` so they are served from `/media/`. The poster can be used on its own: it receives restrained parallax and ambient CSS motion. When a video is configured, scroll progress seeks through the clip while lightweight cloud, haze, and particle layers continue moving. If the video cannot load, the poster or CSS scene remains as a fallback. Reduced-motion preferences disable video scrubbing.
+
+The video should be a single, stable camera journey with a clear establishing view and a continuous descent. Aim for a well-compressed 20–45 second 16:9 master; create mobile crops only if the framing requires them. Do not add a remote third-party URL as an asset source unless its reuse rights and delivery reliability are confirmed.
+
 ## Performance and quality gates
 
 - Keep the main video compressed and responsive; avoid loading multiple full-resolution videos at once.
