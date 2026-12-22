@@ -203,19 +203,76 @@ type CinematicHomeProps = {
 
 function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: CinematicHomeProps) {
   const journeyRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const reduceMotion = useReducedMotion();
+  const [videoReady, setVideoReady] = useState(false);
+  const [posterReady, setPosterReady] = useState(false);
+  const worldVideoSrc = import.meta.env.VITE_MINESEEK_WORLD_VIDEO as string | undefined;
+  const worldPosterSrc = import.meta.env.VITE_MINESEEK_WORLD_POSTER as string | undefined;
   const { scrollYProgress } = useScroll({
     target: journeyRef,
     offset: ['start start', 'end end'],
   });
   const cameraY = useTransform(scrollYProgress, [0, 1], ['0vh', '-300vh']);
   const cameraScale = useTransform(scrollYProgress, [0, 1], [1, 1.035]);
+  const posterY = useTransform(scrollYProgress, [0, 1], ['0%', '-7%']);
+  const posterScale = useTransform(scrollYProgress, [0, 1], [1.06, 1.16]);
   const introOpacity = useTransform(scrollYProgress, [0, 0.08, 0.2], [1, 1, 0]);
   const introY = useTransform(scrollYProgress, [0, 0.2], [0, -38]);
+  const mediaReady = videoReady || posterReady;
 
-  return <main className="cinematic-home">
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !worldVideoSrc || reduceMotion) return;
+    const unsubscribe = scrollYProgress.on('change', progress => {
+      if (!videoReady || video.readyState < 2 || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      const nextTime = Math.min(1, Math.max(0, progress)) * video.duration;
+      if (Math.abs(video.currentTime - nextTime) > 0.045) {
+        video.pause();
+        video.currentTime = nextTime;
+      }
+    });
+    return unsubscribe;
+  }, [scrollYProgress, worldVideoSrc, videoReady, reduceMotion]);
+
+  return <main className={`cinematic-home ${mediaReady ? 'cinematic-home-media-ready' : ''}`}>
     <div className="world-journey" ref={journeyRef}>
       <div className="world-sticky">
+        <div className="world-video-layer" aria-hidden="true">
+          {worldPosterSrc && <motion.img
+            className="world-cinematic-poster"
+            src={worldPosterSrc}
+            alt=""
+            draggable={false}
+            style={{ y: reduceMotion ? 0 : posterY, scale: reduceMotion ? 1.06 : posterScale }}
+            onLoad={() => setPosterReady(true)}
+            onError={() => setPosterReady(false)}
+          />}
+          {worldVideoSrc && !reduceMotion && <video
+            ref={videoRef}
+            className={`world-cinematic-video ${videoReady ? 'is-ready' : ''}`}
+            src={worldVideoSrc}
+            poster={worldPosterSrc}
+            muted
+            playsInline
+            preload="metadata"
+            tabIndex={-1}
+            onLoadedMetadata={() => {
+              const video = videoRef.current;
+              if (video && Number.isFinite(video.duration) && video.duration > 0) {
+                video.currentTime = scrollYProgress.get() * video.duration;
+              }
+            }}
+            onCanPlay={() => setVideoReady(true)}
+            onError={() => setVideoReady(false)}
+          />}
+          <div className="world-video-ambience">
+            <div className="world-cloud world-cloud-one" />
+            <div className="world-cloud world-cloud-two" />
+            <div className="world-fireflies" />
+            <div className="world-video-haze" />
+          </div>
+        </div>
         <motion.div className="world-camera" style={{ y: reduceMotion ? 0 : cameraY, scale: reduceMotion ? 1 : cameraScale }}>
           <section className="world-segment world-castle" aria-label="Castle approach">
             <div className="world-sky"/>
