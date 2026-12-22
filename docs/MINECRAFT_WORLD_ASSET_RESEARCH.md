@@ -15,7 +15,16 @@ Free download post: https://www.patreon.com/LostInMC/posts/medieval-castle-12806
 - Commercial-use caution: the published wording does not explicitly settle commercial website use. MineSeek should not rely on this map in a monetized/commercial release until commercial permission is confirmed directly with the creator. For now, selected for development/testing and non-commercial capture only.
 - Version: creator built it in Java Edition 1.19.3 and warns that blocks/buildings may not work properly in other versions. Inspect and test before capture; do not assume compatibility with newer versions.
 - Credit to include: `Medieval Castle and Village by LostInMC` linking to the Planet Minecraft source page.
-- Download: the official Planet Minecraft mirror link redirected back to the project page in this session. The creator's Patreon post exposes the free ZIP attachment, but the available retrieval client could not download it. No archive has been downloaded, inspected, or added to the repository.
+- Download: the user supplied the creator's free ZIP attachment on 2026-12-22. The archive opens successfully and was extracted for local inspection; the source world itself is not copied into the MineSeek repository.
+
+## Verified archive inspection (2026-12-22)
+
+- Archive: valid ZIP, approximately 51.3 MB compressed and 65.1 MB uncompressed; 258 files.
+- `level.dat` identifies the world as `MAP Medieval Castle and Village` and reports DataVersion `3218` (Java 1.19.3 format).
+- World spawn recorded in `level.dat`: X=461, Y=68, Z=-165.
+- The archive includes the Overworld, Nether, and End region/entity/POI data, plus a 64×64 `icon.png` preview. The icon is a distant view of the castle on a wooded hill; it is only a tiny world icon, not suitable as production hero media.
+- The map is structurally readable, but the actual world has not yet been rendered or captured in a Minecraft client. Do not treat the icon or any derived terrain diagnostic as finished in-game footage.
+- This environment does not currently have a Minecraft client/renderer available, so no authentic MP4 capture has been produced. The next production step is to open this exact world in Java 1.19.3 (or a carefully tested compatible client), inspect the castle/village route, and record original footage. The archive remains a local user-provided asset; do not commit or redistribute it.
 
 ## Original capture plan
 
@@ -47,4 +56,4 @@ Use authentic Minecraft capture, natural lighting, restrained shaders, and one c
 
 ## Current state
 
-The MineSeek feature branch supports an optional poster and scroll-scrubbed MP4 via Vite environment variables, but no real world file, poster, or video has been integrated. The CSS castle is still a placeholder. The selected LostInMC world still needs to be downloaded from the creator's free attachment, inspected in Minecraft, and captured as original MineSeek footage.
+The MineSeek feature branch supports an optional poster and scroll-scrubbed MP4 via Vite environment variables. The user-provided LostInMC archive has now been downloaded and structurally inspected locally, but no real in-game poster or video has been integrated. The CSS castle is still a placeholder. The next step is in-game inspection and original capture; commercial website use still needs direct creator confirmation.
