@@ -95,3 +95,14 @@ The current branch contains a scroll-driven scene scaffold with a castle approac
 4. Place the existing server discovery interface into the underground discovery section.
 5. Add restrained ambient motion and optional pointer yaw only after performance testing.
 6. Finish responsive behavior and the existing 17-point polish checklist.
+
+
+## Early world / footage candidates
+
+These are research leads, not approved production assets:
+
+- **LostInMC — Medieval Castle and Village**: the creator's post offers a free world and says the world/buildings may be used in public projects with creator credit. The map includes a castle, transformed village, and interiors, making it a useful candidate for a custom camera capture. Confirm the creator's current terms before any commercial use, and credit the original creator. Source: https://www.patreon.com/LostInMC/posts/medieval-castle-128063245
+- **Stonehill Castle cinematic by Lost Land Media / FALL Studios**: useful as a visual reference for vanilla textures with BSL/Complementary shaders and Replay Mod camera work. No permission to reuse the video itself has been established; do not download, crop, embed, or republish it as MineSeek footage without permission. Source: https://minecraft.mgn.tv/stonehill-castle-minecraft-cinematic-trailer
+- **Minecraft Usage Guidelines**: Mojang permits creators to make and share their own gameplay videos and screenshots under its stated conditions. This does not grant permission to reuse another creator's footage. Source: https://www.minecraft.net/en-us/usage-guidelines
+
+Preferred next asset route: test the LostInMC world as a candidate environment, then record an original MineSeek camera path if the creator's terms and capture quality fit the project. If commercial use is planned later, get explicit confirmation first.
