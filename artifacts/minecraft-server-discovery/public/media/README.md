@@ -9,34 +9,32 @@ This folder is reserved for original, approved Minecraft captures used by the ci
 
 The app reads these paths through Vite environment variables. Keep the actual large video out of Git if it would make the repository or deployment unnecessarily heavy; use the project's approved media hosting and configure the public URL there instead.
 
-## Selected free build source
+## Selected free world
 
-**Medieval Fantasy Pack by RebirthBuilds**: https://www.planetminecraft.com/project/medieval-fantasy-pack-free-download/
+**Medieval Castle and Village by LostInMC**  
+Planet Minecraft: https://www.planetminecraft.com/project/medieval-castle-and-village-free-map-download/  
+Free download post: https://www.patreon.com/LostInMC/posts/medieval-castle-128063245
 
-The free 1.20+ pack contains 55+ medieval/fantasy schematic assets. The creator explicitly permits use in any project, including commercial use, provided the final work also includes the user's own original work. MineSeek must therefore build an original connected environment around these assets (terrain, castle approach, streets, interiors, and underground discovery hall), not simply publish the pack unchanged. We should voluntarily credit RebirthBuilds and link to the source.
+The creator says the world is free and permits use in own public projects when credited. It includes a hilltop castle, transformed village, interiors, dock, and water mill. Credit: `Medieval Castle and Village by LostInMC` with the Planet Minecraft source link.
 
-The official download control redirected back to the project page in this session. No archive has been downloaded or added yet.
+**Important:** the creator's post says the map was made in Java Edition 1.19.3 and warns that newer-version compatibility is not guaranteed. The post does not explicitly confirm commercial website use. Use for development/testing and non-commercial capture for now; obtain explicit commercial permission before monetizing MineSeek or using it in a commercial release.
 
-## Free complete-world lead (commercial use unconfirmed)
-
-**Medieval Castle and Village by LostInMC**: https://www.planetminecraft.com/project/medieval-castle-and-village-free-map-download/
-
-This is a free Java world with a hilltop castle, village, and interiors. The creator allows public-project use with credit, but the post does not explicitly confirm commercial website use. Do not use it in a monetized MineSeek release unless the creator confirms permission. The creator's post says it was made for Java 1.19.3 and newer-version compatibility is not guaranteed.
+The official download link on Planet Minecraft redirects back to the project page. The creator's Patreon post exposes the free ZIP attachment, but the available retrieval client could not download it. No archive has been downloaded or added yet.
 
 ## Capture direction
 
 Record in the same Minecraft world for every shot. Aim for realistic in-game visuals, natural lighting, restrained shaders, and a single slow camera path:
 
 1. Establish the castle and surrounding landscape in a wide view.
-2. Travel toward the outer gate without a sudden camera cut.
-3. Pass into the courtyard and reveal the entrance.
-4. Continue through the main hall.
-5. Descend into the underground discovery hall; leave clear negative space where the server discovery interface appears.
+2. Travel toward the hilltop castle.
+3. Pass through the village and reveal the entrance.
+4. Continue through castle interiors.
+5. Descend into an original MineSeek underground discovery hall; leave clear negative space where the server discovery interface appears.
 
-Keep the camera speed steady, avoid fast turns, HUD elements, chat, player names, and visible recording controls. Frame the important architecture near the center so the footage can be cropped on mobile. Use a high-quality poster from the opening frame.
+Keep camera speed steady, avoid fast turns, HUD elements, chat, player names, and visible recording controls. Frame important architecture near the center so footage can be cropped on mobile. Use a high-quality poster from the opening frame.
 
 For scroll scrubbing, encode the video with frequent keyframes (roughly every 1 second) and test seeking on mobile. Provide a poster even when video is enabled.
 
 ## Rights and attribution
 
-Use a world you built yourself, or one whose creator has explicitly allowed this use. Keep the creator name, source URL, license/permission, and required attribution in the project notes. A free download or permission to use a build in videos does not automatically grant permission to republish footage on a website or use it commercially.
+Credit LostInMC and link the original source page. Do not claim the build as MineSeek's original work. Confirm commercial website use with the creator before monetizing MineSeek. Keep source, date, permission summary, and required attribution in project notes. A free download does not automatically grant every possible commercial right.
