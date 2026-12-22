@@ -1896,9 +1896,9 @@ footer .brand-mark { border-color:rgba(220,242,219,.22)!important; }
 .topbar-cinematic .brand-mark { background:rgba(224,176,101,.94); }
 .cinematic-home { background:#101715; color:#f7f0dc; }
 .world-journey { position:relative; height:440vh; background:#101715; }
-.world-sticky { position:sticky; top:0; height:100svh; min-height:540px; overflow:hidden; isolation:isolate; background:#111a19; }
+.world-sticky { position:sticky; top:0; height:100svh; min-height:100svh; overflow:hidden; isolation:isolate; background:#111a19; }
 .world-camera { position:absolute; inset:0 auto auto 0; width:100%; height:400vh; transform-origin:top center; will-change:transform; }
-.world-segment { position:absolute; inset-inline:0; height:100vh; min-height:540px; overflow:hidden; }
+.world-segment { position:absolute; inset-inline:0; height:100vh; min-height:100svh; overflow:hidden; }
 .world-castle { top:0; background:linear-gradient(180deg,#5b7180 0%,#b78d70 42%,#e0ae78 67%,#46584c 100%); }
 .world-sky { position:absolute; inset:0; background:linear-gradient(180deg,rgba(26,46,57,.15),transparent 35%,rgba(244,190,126,.25) 70%,rgba(27,39,33,.25)); }
 .world-sun-glow { position:absolute; width:52vw; height:52vw; max-width:760px; max-height:760px; right:12%; top:5%; border-radius:50%; background:radial-gradient(circle,rgba(255,215,155,.34),rgba(255,194,132,.12) 34%,transparent 68%); filter:blur(8px); }
