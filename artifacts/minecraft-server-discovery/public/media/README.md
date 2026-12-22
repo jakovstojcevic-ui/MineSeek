@@ -9,21 +9,19 @@ This folder is reserved for original, approved Minecraft captures used by the ci
 
 The app reads these paths through Vite environment variables. Keep the actual large video out of Git if it would make the repository or deployment unnecessarily heavy; use the project's approved media hosting and configure the public URL there instead.
 
-## Selected build candidate
+## Selected free build source
 
-The strongest newly researched candidate is **SIPOVER CASTLE TOWN by Qu1nten**: https://www.planetminecraft.com/project/sipover-castle-town-download/
+**Medieval Fantasy Pack by RebirthBuilds**: https://www.planetminecraft.com/project/medieval-fantasy-pack-free-download/
 
-The creator describes it as a complete world containing a large medieval town, castle, interiors, and paths. The published terms allow use in your own creations and commercial use (including Marketplace/commissions) when mixed with your own artwork. They prohibit redistributing the original files/assets and require that the result be appropriately transformed; a project consisting only of the creator's assets is not permitted. This makes it a promising base for a genuinely transformed MineSeek environment, not a map to re-upload unchanged.
+The free 1.20+ pack contains 55+ medieval/fantasy schematic assets. The creator explicitly permits use in any project, including commercial use, provided the final work also includes the user's own original work. MineSeek must therefore build an original connected environment around these assets (terrain, castle approach, streets, interiors, and underground discovery hall), not simply publish the pack unchanged. We should voluntarily credit RebirthBuilds and link to the source.
 
-The official download link was opened from the Planet Minecraft page, but the download could not be retrieved in this session. No world file has been downloaded or added to this repository. Before production use, retain a copy of the creator's terms and confirm whether a website camera capture with a MineSeek UI overlay meets their transformation condition. The page says credit is not required for use in own creations, but we should still include a voluntary credit.
+The official download control redirected back to the project page in this session. No archive has been downloaded or added yet.
 
-Suggested credit: `Castle town build by Qu1nten` with the original page URL.
+## Free complete-world lead (commercial use unconfirmed)
 
-## Previous candidate — Relicht Castle
+**Medieval Castle and Village by LostInMC**: https://www.planetminecraft.com/project/medieval-castle-and-village-free-map-download/
 
-**Relicht Castle by Baitman777**: https://www.planetminecraft.com/project/vanilla-relicht-castle-no-interior/. The creator's comment explicitly allows use in a commercial project, prohibits selling the schematic itself, and asks for attribution. It is a WorldEdit schematic, not a complete world, and has no interior. The official download was temporarily unavailable/rate-limited during research on 2026-12-22, so no file has been added.
-
-Required credit: `Relicht Castle by Baitman777` plus the original source page URL.
+This is a free Java world with a hilltop castle, village, and interiors. The creator allows public-project use with credit, but the post does not explicitly confirm commercial website use. Do not use it in a monetized MineSeek release unless the creator confirms permission. The creator's post says it was made for Java 1.19.3 and newer-version compatibility is not guaranteed.
 
 ## Capture direction
 
