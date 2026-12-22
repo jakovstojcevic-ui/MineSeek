@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
 import { ArrowRight, Check, ChevronRight, Copy, Search, ShieldCheck, Vote, X } from 'lucide-react';
 import type { ServerRecord, ServerStatus } from './servers';
@@ -203,6 +203,7 @@ type CinematicHomeProps = {
 
 function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: CinematicHomeProps) {
   const journeyRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: journeyRef,
     offset: ['start start', 'end end'],
@@ -215,7 +216,7 @@ function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: 
   return <main className="cinematic-home">
     <div className="world-journey" ref={journeyRef}>
       <div className="world-sticky">
-        <motion.div className="world-camera" style={{ y: cameraY, scale: cameraScale }}>
+        <motion.div className="world-camera" style={{ y: reduceMotion ? 0 : cameraY, scale: reduceMotion ? 1 : cameraScale }}>
           <section className="world-segment world-castle" aria-label="Castle approach">
             <div className="world-sky"/>
             <div className="world-sun-glow"/>
@@ -297,7 +298,7 @@ function CinematicHome({ servers, vote, loading, error, reload, updateStatus }: 
         </div>
         </motion.div>
 
-        <motion.div className="world-intro" style={{ opacity: introOpacity, y: introY }}>
+        <motion.div className="world-intro" style={{ opacity: reduceMotion ? 1 : introOpacity, y: reduceMotion ? 0 : introY }}>
           <div className="world-intro-copy">
             <p className="mono world-eyebrow">MINESEEK <span/> THE MINECRAFT SERVER ATLAS</p>
             <h1>Find your next<br/><em>world to call home.</em></h1>
