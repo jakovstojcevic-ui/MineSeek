@@ -1,0 +1,78 @@
+# MineSeek — Cinematic World Experience
+
+Status: approved visual direction; implementation plan  
+Branch: `feat/cinematic-world-scroll`
+
+## Product direction
+
+MineSeek is a Minecraft server discovery platform presented as one continuous, explorable Minecraft environment. The page should feel like a camera journey through a real Minecraft world, not a conventional landing page with stacked rounded cards.
+
+Visual target:
+- Realistic Minecraft shaders and authentic in-game capture.
+- Monumental but believable castle architecture, natural terrain, forests, caves, and an Ancient City-inspired deep underground.
+- Natural daylight, atmospheric distance, moving clouds/water/foliage, subtle particles, and occasional ambient mobs.
+- Restrained dark UI overlay, crisp typography, square or subtly rounded geometry; avoid generic AI-looking card layouts, excessive glass, neon colors, and fantasy illustration aesthetics.
+- No mandatory torch mascot or decorative logo prop.
+
+## Scroll narrative
+
+1. **Castle approach / hero** — full-bleed scene fills the viewport. The castle is visible immediately. Minimal navigation and a concise discovery message sit over the footage.
+2. **Upper towers** — scroll advances the camera down the same environment. Towers, roofs, walls, and distant landscape move at different depths.
+3. **Courtyard and entrance** — camera reaches the castle grounds and main gate. Ambient life (for example chickens, villagers, leaves, birds if present in the captured scene) gives the world motion.
+4. **Interior / descent** — transition through the gate and halls into underground architecture. The transition may use a second connected shot if a single continuous capture is impractical, but must preserve camera direction, lighting, and spatial continuity.
+5. **Underground discovery hall** — the primary server discovery interface appears as part of the environment. Search and filters remain easy to find and usable; server listings use large rectangular image-led panels with concise metadata.
+6. **Caves / ancient depths** — additional server categories, recently added listings, and curated worlds appear as the environment darkens and opens into caves / ancient underground spaces.
+7. **Footer / exit** — clear navigation, submission link, and legal links; do not hide essential controls in the visual journey.
+
+## Motion and interaction
+
+- Scroll is the primary camera control. Use a scroll timeline with a small number of carefully art-directed scene beats.
+- Prefer a real, high-quality Minecraft video capture for the main movement, with a poster frame and fallback image.
+- Add lightweight parallax layers only where they improve depth; do not fake a 3D world from a pile of unrelated images.
+- Ambient loops (clouds, water, leaves, particles, mobs) should be subtle and must not distract from server discovery.
+- Optional pointer-driven camera yaw is a later enhancement, capped to a small angle and disabled on touch devices / reduced-motion settings. It must not compete with scroll.
+- Do not require a heavy interactive 3D scene for the first milestone. A true real-time 3D camera can be evaluated after the video-led experience is proven.
+
+## Technical approach
+
+Current app: React 19 + TypeScript + Vite + Tailwind CSS in a pnpm workspace. Framer Motion is already installed. Keep the existing Wouter routes, auth, Supabase integration, directory filters, server profiles, and submission flow intact.
+
+Recommended first implementation:
+- Create a dedicated cinematic homepage component and keep directory/profile/submit routes separate.
+- Use Framer Motion's scroll progress / transforms for UI and lightweight parallax where suitable; use a native `<video>` element for a supplied, licensed scene capture.
+- Use lazy loading for below-the-fold media, poster images, and responsive video sources.
+- Provide a static poster / simplified scene on mobile, low-power devices, and `prefers-reduced-motion`.
+- Pause video when the page is hidden or the hero is far outside the viewport; respect data-saving preferences where possible.
+- Keep text contrast, keyboard focus, semantic headings, and navigation accessible over footage.
+- Do not add Three.js, GSAP, or another large dependency until there is a measured need.
+
+## Authentic asset requirements
+
+Do not use AI-generated Minecraft imagery. Do not hotlink arbitrary search-engine image results.
+
+Required source assets:
+- One wide, high-resolution castle establishing shot (hero poster).
+- A continuous camera-move video, ideally 20–45 seconds, captured in Minecraft with realistic shaders; or a set of connected clips with matching camera path and lighting.
+- Optional short ambient loops / separate layers only if they are authentic captures from the same world.
+- Server card images should come from the server owners or explicitly licensed builder screenshots.
+
+For every asset, record the creator/source, permission or license, and any attribution requirement. Do not publish a third-party screenshot or video until its reuse rights are clear.
+
+## Performance and quality gates
+
+- Keep the main video compressed and responsive; avoid loading multiple full-resolution videos at once.
+- Provide a poster and image fallback; never leave an empty or black hero if video cannot play.
+- Test desktop, tablet, and mobile, including touch scrolling.
+- Test keyboard navigation and reduced motion.
+- Verify that search, filters, server profiles, sign-in, and server submission still work.
+- Run `pnpm typecheck` and `pnpm build` from the repository root.
+- Do not deploy manually; review through a feature branch / pull request.
+
+## First implementation sequence
+
+1. Build the full-bleed hero and scroll narrative shell with accessible fallbacks.
+2. Integrate approved real Minecraft capture assets.
+3. Add scroll-synchronized camera movement and seamless scene transitions.
+4. Place the existing server discovery interface into the underground discovery section.
+5. Add restrained ambient motion and optional pointer yaw only after performance testing.
+6. Finish responsive behavior and the existing 17-point polish checklist.
