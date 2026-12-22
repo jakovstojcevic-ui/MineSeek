@@ -19,7 +19,7 @@ The creator says the world is free and permits use in own public projects when c
 
 **Important:** the creator's post says the map was made in Java Edition 1.19.3 and warns that newer-version compatibility is not guaranteed. The post does not explicitly confirm commercial website use. Use for development/testing and non-commercial capture for now; obtain explicit commercial permission before monetizing MineSeek or using it in a commercial release.
 
-The official download link on Planet Minecraft redirects back to the project page. The creator's Patreon post exposes the free ZIP attachment, but the available retrieval client could not download it. No archive has been downloaded or added yet.
+The user supplied the free ZIP attachment on 2026-12-22. The archive is valid and has been extracted for local inspection. `level.dat` identifies the world as `MAP Medieval Castle and Village`, DataVersion 3218 (Java 1.19.3), with recorded spawn at X=461, Y=68, Z=-165. The archive contains a 64×64 world icon, but that tiny image is not production media. The world ZIP is not committed to this repository; no authentic in-game poster or MP4 has been captured yet.
 
 ## Capture direction
 
