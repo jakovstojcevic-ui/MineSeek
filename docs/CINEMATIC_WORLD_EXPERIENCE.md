@@ -85,7 +85,7 @@ The video should be a single, stable camera journey with a clear establishing vi
 
 ## Current prototype status
 
-The first implementation pass adds a scroll-driven scene scaffold with a castle approach, courtyard, interior hall, and underground chapter. Ambient clouds, water glints, fog, dust, and firefly-like light are CSS placeholders to prove the motion choreography. They are not final Minecraft art and should be replaced or layered over approved world imagery before launch. The discovery panel is positioned inside the scrolling scene; existing server records, voting, and status behavior are reused rather than fabricated.
+The current branch contains a scroll-driven scene scaffold with a castle approach, courtyard, interior hall, and underground chapter. It now also accepts an optional poster image and a scroll-scrubbed video through Vite environment variables. Ambient clouds, haze, and particles continue as lightweight overlays; if no approved media is configured, the CSS-built scene remains visible. No final Minecraft poster or video is committed yet, so the current art is still a structural placeholder and must not be mistaken for finished in-game imagery. The discovery panel remains inside the scrolling scene; existing server records, voting, and status behavior are reused rather than fabricated.
 
 ## First implementation sequence
 
