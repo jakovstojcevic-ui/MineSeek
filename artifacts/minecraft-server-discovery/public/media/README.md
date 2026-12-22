@@ -9,6 +9,13 @@ This folder is reserved for original, approved Minecraft captures used by the ci
 
 The app reads these paths through Vite environment variables. Keep the actual large video out of Git if it would make the repository or deployment unnecessarily heavy; use the project's approved media hosting and configure the public URL there instead.
 
+
+## Selected build candidate
+
+The current exterior candidate is **Relicht Castle by Baitman777**: https://www.planetminecraft.com/project/vanilla-relicht-castle-no-interior/. A comment by the creator explicitly allows use in a commercial project, but prohibits selling the schematic and asks for attribution. It is a schematic, not a complete world, and has no interior. Build the courtyard/interior/underground hall separately in an original world. The official download was temporarily rate-limited during research on 2026-12-22, so no file has been added to this repository yet.
+
+Required credit: `Relicht Castle by Baitman777` plus the original page URL.
+
 ## Capture direction
 
 Record in the same Minecraft world for every shot. Aim for realistic in-game visuals, natural lighting, restrained shaders, and a single slow camera path:
