@@ -44,6 +44,8 @@ Recommended first implementation:
 - Provide a static poster / simplified scene on mobile, low-power devices, and `prefers-reduced-motion`.
 - Pause video when the page is hidden or the hero is far outside the viewport; respect data-saving preferences where possible.
 - Keep text contrast, keyboard focus, semantic headings, and navigation accessible over footage.
+- The underground discovery hall includes a working search handoff to the existing directory; the query is carried into the directory search.
+- Include Mojang's required non-affiliation disclaimer prominently wherever Minecraft assets are used. Re-check the current [Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines) before publishing; the guidelines distinguish your own gameplay capture from another creator's footage and place additional limits on commercial use.
 - Do not add Three.js, GSAP, or another large dependency until there is a measured need.
 
 ## Authentic asset requirements
@@ -85,7 +87,7 @@ The video should be a single, stable camera journey with a clear establishing vi
 
 ## Current prototype status
 
-The current branch contains a scroll-driven scene scaffold with a castle approach, courtyard, interior hall, and underground chapter. It now also accepts an optional poster image and a scroll-scrubbed video through Vite environment variables. Ambient clouds, haze, and particles continue as lightweight overlays; if no approved media is configured, the CSS-built scene remains visible. No final Minecraft poster or video is committed yet, so the current art is still a structural placeholder and must not be mistaken for finished in-game imagery. The discovery panel remains inside the scrolling scene; existing server records, voting, and status behavior are reused rather than fabricated.
+The current branch contains a scroll-driven scene scaffold with a castle approach, courtyard, interior hall, and underground chapter. It now also accepts an optional poster image and a scroll-scrubbed video through Vite environment variables. Ambient clouds, haze, and particles continue as lightweight overlays; if no approved media is configured, the CSS-built scene remains visible. No final Minecraft poster or video is committed yet, so the current art is still a structural placeholder and must not be mistaken for finished in-game imagery. The discovery panel remains inside the scrolling scene; existing server records, voting, and status behavior are reused rather than fabricated. A functional search field now passes the query into the existing directory, and the footer carries a visible Mojang/Microsoft non-affiliation disclaimer.
 
 ## First implementation sequence
 
