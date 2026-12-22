@@ -8,12 +8,13 @@ Target use: an original, scroll-scrubbed Minecraft camera journey for the MineSe
 - Creator: Qu1nten.
 - Official project page: https://www.planetminecraft.com/project/sipover-castle-town-download/
 - Asset type: complete Java world download.
+- Current compatibility: the creator's update log says the world was updated for Minecraft 26.3 on 2026-12-18.
 - Described contents: a large medieval town, castle, interiors, and connected paths.
 - Published use terms: the creator permits use in the user's own creations and commercial use (including Marketplace/commissions) when mixed with the user's own artwork. The original files/assets may not be republished or redistributed. The result must be appropriately transformed; a project consisting only of the creator's assets is not sufficiently transformed.
 - Fit: better spatial continuity than a standalone castle schematic because the source is described as a whole town/world with interiors. It may still need an original underground hall, terrain changes, MineSeek-specific architecture, and original capture/editing to satisfy the transformation requirement and the intended scroll narrative.
 - Credit: the creator says credit is not required for use in own creations. MineSeek should nevertheless voluntarily credit Qu1nten and link to the original page.
-- Retrieval: the official Planet Minecraft download link was opened, but the file could not be retrieved in this session. No world archive has been downloaded, inspected, or added to the repository.
-- Required next validation: inspect the actual world, verify Minecraft version and build layout, and confirm with the creator that a hosted website camera capture with a MineSeek interface overlay satisfies the transformation condition. Do not redistribute the source world or its files.
+- Retrieval check (2026-12-22): the official project page and creator's use terms are readable. The page exposes the normal official download-mirror route, but following that route through the available browser/download clients redirects back to the project page instead of returning the ZIP. A direct download attempt also failed. No archive has been downloaded, inspected, or added to the repository. No mirror limits or access controls were bypassed.
+- Required next validation: obtain the ZIP through the normal official route, inspect the actual world, verify version/build layout, and confirm with the creator that a hosted website camera capture with a MineSeek interface overlay satisfies the transformation condition. Do not redistribute the source world or its files.
 
 ## Previous candidate: Relicht Castle
 
@@ -56,4 +57,4 @@ Use authentic Minecraft capture, natural lighting, restrained shaders, and one c
 
 ## Current state
 
-The MineSeek feature branch supports an optional poster and scroll-scrubbed MP4 via Vite environment variables, but no real world file, poster, or video has been integrated. The CSS castle is still a placeholder. The Qu1nten world download attempt failed in this session; no download was bypassed. Next step is to obtain and inspect the world through its normal official download route, then make an original transformed MineSeek scene and capture it.
+The MineSeek feature branch supports an optional poster and scroll-scrubbed MP4 via Vite environment variables, but no real world file, poster, or video has been integrated. The CSS castle is still a placeholder. Qu1nten's official mirror route currently loops back to the project page in the available retrieval clients; no download was bypassed. Next step is to obtain and inspect the world through the normal official download route, then make an original transformed MineSeek scene and capture it.
